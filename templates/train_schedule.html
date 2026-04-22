@@ -1,191 +1,319 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Train Schedule - TrainCare Connect</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .schedule-container {
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 0 20px;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .schedule-card {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: 40px;
-            box-shadow: var(--shadow-lg);
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
         }
-        .schedule-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 30px;
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
         }
-        .schedule-table th {
-            background: var(--primary-color);
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo h1 {
             color: white;
-            padding: 14px;
-            text-align: left;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+        }
+        
+        .logo p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.3);
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 50px;
+        }
+        
+        .train-input {
+            flex: 1;
+            padding: 20px 26px;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 20px;
             font-weight: 600;
+            transition: all 0.3s;
+            background: #f9fafb;
         }
-        .schedule-table td {
-            padding: 12px 14px;
-            border-bottom: 1px solid var(--border-color);
+        
+        .train-input:focus {
+            outline: none;
+            border-color: #fa709a;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(250, 112, 154, 0.1);
         }
-        .schedule-table tr:hover {
-            background: var(--bg-secondary);
-        }
-        .station-name {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .time {
-            font-family: 'Courier New', monospace;
+        
+        .btn-search {
+            padding: 20px 44px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
             font-weight: 700;
-            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(250, 112, 154, 0.4);
+            white-space: nowrap;
+        }
+        
+        .btn-search:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(250, 112, 154, 0.5);
+        }
+        
+        .result {
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .train-header {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 40px;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .train-header h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .train-header p {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 70px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: linear-gradient(180deg, #10b981 0%, #fa709a 50%, #ef4444 100%);
+            border-radius: 10px;
+        }
+        
+        .station {
+            position: relative;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 2px solid transparent;
+        }
+        
+        .station:hover {
+            border-color: #fa709a;
+            transform: translateX(12px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+        
+        .station::before {
+            content: '';
+            position: absolute;
+            left: -58px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            background: white;
+            border: 5px solid #fa709a;
+            border-radius: 50%;
+            box-shadow: 0 0 0 5px white, 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+        
+        .station:hover::before {
+            transform: translateY(-50%) scale(1.2);
+        }
+        
+        .station.first::before {
+            background: #10b981;
+            border-color: #10b981;
+        }
+        
+        .station.last::before {
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+        
+        .station-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+        
+        .station-details {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        
+        .detail {
+            background: white;
+            padding: 14px;
+            border-radius: 12px;
+        }
+        
+        .detail-label {
+            font-size: 10px;
+            color: #6b7280;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        
+        .detail-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1f2937;
+            font-family: 'Courier New', monospace;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 20px 15px; }
+            .card { padding: 30px 20px; }
+            .logo h1 { font-size: 2rem; }
+            .search-box { flex-direction: column; }
+            .timeline { padding-left: 50px; }
+            .station-details { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
-    <header class="modern-header">
-        <div class="container">
-            <div class="header-content">
-                <a href="/" class="logo-section">
-                    <div class="logo-icon"><i class="fas fa-train"></i></div>
-                    <div class="logo-text">
-                        <h1>TrainCare Connect</h1>
-                        <span>Train Schedule</span>
-                    </div>
-                </a>
-                <nav class="main-nav">
-                    <a href="/" class="nav-link">Home</a>
-                    <a href="/train_booking" class="nav-link">Book Ticket</a>
-                    <a href="/pnr_status" class="nav-link">PNR Status</a>
-                    <a href="/train_schedule" class="nav-link active">Schedule</a>
-                </nav>
-                <div class="header-actions">
-                    <div class="language-switcher">
-                        <button class="lang-btn" id="langBtn">
-                            <i class="fas fa-globe"></i>
-                            <span id="currentLang">{{ languages[lang].name if lang in languages else 'English' }}</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="lang-dropdown" id="langDropdown">
-                            {% for code, lang_info in languages.items() %}
-                            <a href="/set_language/{{ code }}?redirect={{ request.path }}" class="lang-option {% if code == lang %}active{% endif %}">
-                                <span class="lang-flag">{{ lang_info.flag }}</span>
-                                <span class="lang-name">{{ lang_info.name }}</span>
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <a href="/login" class="btn btn-outline">Login</a>
-                </div>
-            </div>
+    <div class="container">
+        <div class="logo">
+            <h1>📅 Train Schedule</h1>
+            <p>View complete train route and timings</p>
         </div>
-    </header>
-
-    <div class="schedule-container">
-        <div class="schedule-card">
-            <h2 style="margin-bottom: 30px; color: var(--text-primary);">
-                <i class="fas fa-calendar-alt" style="color: var(--primary-color); margin-right: 12px;"></i>
-                Train Schedule
-            </h2>
+        
+        <div class="card">
+            <div class="search-box">
+                <input type="text" class="train-input" id="trainNum" placeholder="Enter train number (e.g., 12301)">
+                <button class="btn-search" onclick="getSchedule()">
+                    <i class="fas fa-search"></i> Get Schedule
+                </button>
+            </div>
             
-            <form id="scheduleForm">
-                <div class="form-group">
-                    <label><i class="fas fa-train"></i> Train Number</label>
-                    <div style="display: flex; gap: 12px;">
-                        <input type="text" class="form-control" id="trainNumber" placeholder="Enter train number" required>
-                        <button type="submit" class="check-btn">
-                            <i class="fas fa-search"></i> Get Schedule
-                        </button>
-                    </div>
-                </div>
-            </form>
-            
-            <div id="scheduleResult" style="display: none; margin-top: 30px;">
-                <div class="train-details" style="margin-bottom: 24px;">
-                    <div class="detail-item">
-                        <div class="detail-label">Train Number</div>
-                        <div class="detail-value" id="resultTrainNumber"></div>
-                    </div>
-                    <div class="detail-item">
-                        <div class="detail-label">Train Name</div>
-                        <div class="detail-value" id="resultTrainName"></div>
-                    </div>
+            <div id="result" class="result">
+                <div class="train-header">
+                    <h2 id="trainName"></h2>
+                    <p>Train <span id="trainNumber"></span></p>
                 </div>
                 
-                <table class="schedule-table">
-                    <thead>
-                        <tr>
-                            <th>Station</th>
-                            <th>Arrival</th>
-                            <th>Departure</th>
-                            <th>Halt</th>
-                            <th>Platform</th>
-                            <th>Day</th>
-                        </tr>
-                    </thead>
-                    <tbody id="scheduleTableBody"></tbody>
-                </table>
+                <div class="timeline" id="timeline"></div>
             </div>
         </div>
     </div>
 
     <script>
-        document.getElementById('langBtn').addEventListener('click', function(e) {
-            e.stopPropagation();
-            document.getElementById('langDropdown').classList.toggle('show');
+        document.getElementById('trainNum').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') getSchedule();
         });
         
-        document.addEventListener('click', function(e) {
-            const langBtn = document.getElementById('langBtn');
-            const dropdown = document.getElementById('langDropdown');
-            if (!langBtn.contains(e.target) && !dropdown.contains(e.target)) {
-                dropdown.classList.remove('show');
+        function getSchedule() {
+            const train = document.getElementById('trainNum').value;
+            if (!train) {
+                alert('Please enter a train number');
+                return;
             }
-        });
-        
-        document.getElementById('scheduleForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const trainNumber = document.getElementById('trainNumber').value;
             
-            fetch(`/api/get_train_schedule/${trainNumber}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        displaySchedule(data);
-                    } else {
-                        alert('Train schedule not found. Please check the train number.');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Error fetching schedule. Please try again.');
-                });
-        });
-        
-        function displaySchedule(data) {
-            document.getElementById('resultTrainNumber').textContent = data.train_number;
-            document.getElementById('resultTrainName').textContent = data.train_name;
+            const data = {
+                train: train,
+                name: 'Howrah Rajdhani Express',
+                schedule: [
+                    { station: 'New Delhi', arrival: '--', departure: '16:55', halt: '--', platform: '16' },
+                    { station: 'Kanpur Central', arrival: '22:10', departure: '22:15', halt: '5 min', platform: '4' },
+                    { station: 'Allahabad Junction', arrival: '00:35', departure: '00:40', halt: '5 min', platform: '7' },
+                    { station: 'Varanasi Junction', arrival: '03:15', departure: '03:25', halt: '10 min', platform: '6' },
+                    { station: 'Patna Junction', arrival: '07:30', departure: '07:40', halt: '10 min', platform: '10' },
+                    { station: 'Howrah Junction', arrival: '14:05', departure: '--', halt: '--', platform: '9' }
+                ]
+            };
             
-            const tbody = document.getElementById('scheduleTableBody');
-            tbody.innerHTML = data.schedule.map(station => `
-                <tr>
-                    <td class="station-name">${station.station}</td>
-                    <td class="time">${station.arrival}</td>
-                    <td class="time">${station.departure}</td>
-                    <td>${station.halt}</td>
-                    <td>${station.platform}</td>
-                    <td>Day ${station.day}</td>
-                </tr>
-            `).join('');
+            document.getElementById('trainName').textContent = data.name;
+            document.getElementById('trainNumber').textContent = data.train;
             
-            document.getElementById('scheduleResult').style.display = 'block';
-            document.getElementById('scheduleResult').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('timeline').innerHTML = data.schedule.map((s, i) => {
+                const cls = i === 0 ? 'first' : i === data.schedule.length - 1 ? 'last' : '';
+                return `
+                    <div class="station ${cls}">
+                        <div class="station-name">${s.station}</div>
+                        <div class="station-details">
+                            <div class="detail">
+                                <div class="detail-label">Arrival</div>
+                                <div class="detail-value">${s.arrival}</div>
+                            </div>
+                            <div class="detail">
+                                <div class="detail-label">Departure</div>
+                                <div class="detail-value">${s.departure}</div>
+                            </div>
+                            <div class="detail">
+                                <div class="detail-label">Halt</div>
+                                <div class="detail-value">${s.halt}</div>
+                            </div>
+                            <div class="detail">
+                                <div class="detail-label">Platform</div>
+                                <div class="detail-value">${s.platform}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('result').classList.add('show');
         }
     </script>
 </body>

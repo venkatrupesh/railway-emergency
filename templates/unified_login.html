@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="login">Login - Railway Emergency System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern_professional.css') }}">
+</head>
+<body>
+    <!-- Site Header -->
+    <header class="site-header">
+        <div class="container">
+            <div class="site-header__inner">
+                <div class="site-header__logo">
+                    <div class="site-header__logo-icon">🚑</div>
+                    <div class="site-header__logo-text">
+                        <h1 class="site-header__logo-title">TrainCare Connect</h1>
+                        <p class="site-header__logo-subtitle" data-translate="railway_emergency_system">Railway Emergency System</p>
+                    </div>
+                </div>
+                
+                <nav class="site-header__nav" aria-label="Main navigation">
+                    <a href="/" class="site-header__nav-link" data-translate="home">Home</a>
+                    <a href="/emergency" class="site-header__nav-link" data-translate="emergency">Emergency</a>
+                    <a href="/login" class="site-header__nav-link active" data-translate="login">Login</a>
+                </nav>
+                
+                <div class="site-header__actions">
+                    <div class="lang-switcher">
+                        <button class="lang-switcher__button" id="langBtn" aria-label="Select language" aria-expanded="false">
+                            <span>🌐</span>
+                            <span id="currentLang">{{ languages[lang].name if lang in languages else 'English' }}</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="lang-switcher__dropdown" id="langDropdown">
+                            {% for code, lang_info in languages.items() %}
+                            <a href="/set_language/{{ code }}?redirect={{ request.path }}" 
+                               class="lang-switcher__option {% if code == lang %}lang-switcher__option--active{% endif %}">
+                                <span>{{ lang_info.flag }}</span>
+                                <span>{{ lang_info.name }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <section class="section">
+            <div class="container container-narrow">
+                <div class="text-center mb-8">
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: var(--radius-xl); margin-bottom: var(--space-6); box-shadow: var(--shadow-lg);">
+                        <span style="font-size: 3rem;">🔐</span>
+                    </div>
+                    <h1 style="font-size: 2.5rem; margin-bottom: var(--space-4);" data-translate="login">Login</h1>
+                    <p style="font-size: 1.125rem; color: var(--text-secondary);" data-translate="login_subtitle">
+                        Access your account to manage emergencies and services
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card__header">
+                        <h2 style="margin: 0;" data-translate="select_role">Select Your Role</h2>
+                        <p style="margin: var(--space-2) 0 0 0; color: var(--text-muted); font-size: 0.875rem;" data-translate="role_description">
+                            Choose your role to access the appropriate dashboard
+                        </p>
+                    </div>
+
+                    <div class="card__body">
+                        <!-- Role Selection -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6);">
+                            <button class="role-btn" data-role="passenger" onclick="selectRole('passenger')">
+                                <span style="font-size: 2rem;">👤</span>
+                                <span data-translate="passenger">Passenger</span>
+                            </button>
+                            <button class="role-btn" data-role="admin" onclick="selectRole('admin')">
+                                <span style="font-size: 2rem;">👨‍💼</span>
+                                <span data-translate="admin">Admin</span>
+                            </button>
+                            <button class="role-btn" data-role="station_master" onclick="selectRole('station_master')">
+                                <span style="font-size: 2rem;">🚉</span>
+                                <span data-translate="station_master">Station Master</span>
+                            </button>
+                        </div>
+
+                        <div id="alertMessage" class="alert" style="display: none;"></div>
+
+                        <!-- Passenger Login Form -->
+                        <form id="passengerLoginForm" class="login-form" style="display: none;">
+                            <h3 style="margin-bottom: var(--space-4);" data-translate="passenger_login">Passenger Login</h3>
+                            
+                            <div class="form-group">
+                                <label for="passenger_username" class="form-label" data-translate="username">Username</label>
+                                <input type="text" id="passenger_username" name="username" class="form-control" required placeholder="Enter username">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="passenger_password" class="form-label" data-translate="password">Password</label>
+                                <input type="password" id="passenger_password" name="password" class="form-control" required placeholder="Enter password">
+                            </div>
+
+                            <button type="submit" class="btn btn--primary btn--large btn--block">
+                                🔐 <span data-translate="login">Login</span>
+                            </button>
+
+                            <p class="text-center" style="margin-top: var(--space-4); margin-bottom: 0;">
+                                <span data-translate="no_account">Don't have an account?</span>
+                                <a href="/signup" style="font-weight: 600; color: var(--primary);" data-translate="signup">Sign Up</a>
+                            </p>
+                        </form>
+
+                        <!-- Admin Login Form -->
+                        <form id="adminLoginForm" class="login-form" style="display: none;">
+                            <h3 style="margin-bottom: var(--space-4);" data-translate="admin_login">Admin Login</h3>
+                            
+                            <div class="form-group">
+                                <label for="admin_username" class="form-label" data-translate="username">Username</label>
+                                <input type="text" id="admin_username" name="username" class="form-control" required placeholder="Enter admin username">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="admin_password" class="form-label" data-translate="password">Password</label>
+                                <input type="password" id="admin_password" name="password" class="form-control" required placeholder="Enter admin password">
+                            </div>
+
+                            <button type="submit" class="btn btn--primary btn--large btn--block">
+                                🔐 <span data-translate="login">Login</span>
+                            </button>
+
+                            <p class="text-center" style="margin-top: var(--space-4); margin-bottom: 0; font-size: 0.875rem; color: var(--text-muted);">
+                                <strong>Demo:</strong> admin / admin123
+                            </p>
+                        </form>
+
+                        <!-- Station Master Login Form -->
+                        <form id="stationMasterLoginForm" class="login-form" style="display: none;">
+                            <h3 style="margin-bottom: var(--space-4);" data-translate="station_master_login">Station Master Login</h3>
+                            
+                            <div class="form-group">
+                                <label for="station_code" class="form-label" data-translate="station_code">Station Code</label>
+                                <input type="text" id="station_code" name="station_code" class="form-control" required placeholder="e.g., NDLS, BCT, MAS" style="text-transform: uppercase;">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="station_password" class="form-label" data-translate="password">Password</label>
+                                <input type="password" id="station_password" name="password" class="form-control" required placeholder="Enter station password">
+                            </div>
+
+                            <button type="submit" class="btn btn--primary btn--large btn--block">
+                                🔐 <span data-translate="login">Login</span>
+                            </button>
+
+                            <p class="text-center" style="margin-top: var(--space-4); margin-bottom: 0; font-size: 0.875rem; color: var(--text-muted);">
+                                <strong>Demo:</strong> NDLS / station123
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="site-footer__inner">
+                <div class="site-footer__section">
+                    <h3>TrainCare Connect</h3>
+                    <p>Emergency medical assistance system for railway passengers.</p>
+                </div>
+                <div class="site-footer__section">
+                    <h3 data-translate="emergency_helpline">Emergency Helpline</h3>
+                    <p style="font-size: 1.5rem; font-weight: 700; color: white;">139</p>
+                </div>
+            </div>
+            <div class="site-footer__bottom">
+                <p>&copy; 2024 Railway Medical Emergency Response System. Ministry of Railways.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Translations Data -->
+    <script id="translations-data" type="application/json">{{ translations | tojson }}</script>
+    
+    <script src="{{ url_for('static', filename='js/language-support-enhanced.js') }}"></script>
+    
+    <style>
+        .role-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-6);
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-weight: 600;
+        }
+
+        .role-btn:hover {
+            border-color: var(--primary);
+            background: var(--gray-50);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .role-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-form {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Language Switcher Styles */
+        .lang-switcher__dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 0.75rem);
+            right: 0;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            min-width: 220px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 10000 !important;
+        }
+        
+        .lang-switcher__option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            color: #111827;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 1px solid #f3f4f6;
+            text-decoration: none;
+        }
+        
+        .lang-switcher__option:last-child {
+            border-bottom: none;
+        }
+        
+        .lang-switcher__option:hover {
+            background: #f9fafb;
+            padding-left: 1.5rem;
+        }
+        
+        .lang-switcher__option--active {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .lang-switcher__option--active:hover {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+        }
+    </style>
+
+    <script>
+        let selectedRole = null;
+
+        function selectRole(role) {
+            selectedRole = role;
+            
+            // Update button states
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-role="${role}"]`).classList.add('active');
+            
+            // Hide all forms
+            document.querySelectorAll('.login-form').forEach(form => {
+                form.style.display = 'none';
+            });
+            
+            // Show selected form
+            if (role === 'passenger') {
+                document.getElementById('passengerLoginForm').style.display = 'block';
+            } else if (role === 'admin') {
+                document.getElementById('adminLoginForm').style.display = 'block';
+            } else if (role === 'station_master') {
+                document.getElementById('stationMasterLoginForm').style.display = 'block';
+            }
+            
+            // Hide alert
+            document.getElementById('alertMessage').style.display = 'none';
+        }
+
+        // Passenger Login
+        document.getElementById('passengerLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+            
+            const alertDiv = document.getElementById('alertMessage');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Logging in...';
+            
+            fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    window.location.href = '/user_dashboard';
+                } else {
+                    alertDiv.style.display = 'block';
+                    alertDiv.className = 'alert alert--error';
+                    alertDiv.textContent = '✗ ' + result.message;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '🔐 <span data-translate="login">Login</span>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alertDiv.style.display = 'block';
+                alertDiv.className = 'alert alert--error';
+                alertDiv.textContent = '✗ Login failed. Please try again.';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🔐 <span data-translate="login">Login</span>';
+            });
+        });
+
+        // Admin Login
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+            
+            const alertDiv = document.getElementById('alertMessage');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Logging in...';
+            
+            fetch('/admin_login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    window.location.href = '/authority_dashboard';
+                } else {
+                    alertDiv.style.display = 'block';
+                    alertDiv.className = 'alert alert--error';
+                    alertDiv.textContent = '✗ ' + result.message;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '🔐 <span data-translate="login">Login</span>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alertDiv.style.display = 'block';
+                alertDiv.className = 'alert alert--error';
+                alertDiv.textContent = '✗ Login failed. Please try again.';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🔐 <span data-translate="login">Login</span>';
+            });
+        });
+
+        // Station Master Login
+        document.getElementById('stationMasterLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                station_code: formData.get('station_code').toUpperCase(),
+                password: formData.get('password')
+            };
+            
+            const alertDiv = document.getElementById('alertMessage');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Logging in...';
+            
+            fetch('/station_master_login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    window.location.href = '/station_master_dashboard';
+                } else {
+                    alertDiv.style.display = 'block';
+                    alertDiv.className = 'alert alert--error';
+                    alertDiv.textContent = '✗ ' + result.message;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '🔐 <span data-translate="login">Login</span>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alertDiv.style.display = 'block';
+                alertDiv.className = 'alert alert--error';
+                alertDiv.textContent = '✗ Login failed. Please try again.';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🔐 <span data-translate="login">Login</span>';
+            });
+        });
+
+        // Auto-uppercase station code
+        document.getElementById('station_code').addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase();
+        });
+        
+        // Language Switcher
+        const langBtn = document.getElementById('langBtn');
+        const langDropdown = document.getElementById('langDropdown');
+        
+        if (langBtn && langDropdown) {
+            console.log('Language switcher found');
+            
+            langBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const isVisible = langDropdown.style.display === 'block';
+                
+                if (isVisible) {
+                    langDropdown.style.display = 'none';
+                    langBtn.setAttribute('aria-expanded', 'false');
+                } else {
+                    langDropdown.style.display = 'block';
+                    langBtn.setAttribute('aria-expanded', 'true');
+                }
+                
+                console.log('Dropdown toggled:', !isVisible);
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!langBtn.contains(e.target) && !langDropdown.contains(e.target)) {
+                    langDropdown.style.display = 'none';
+                    langBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        } else {
+            console.log('Language switcher NOT found');
+        }
+    </script>
+</body>
+</html>

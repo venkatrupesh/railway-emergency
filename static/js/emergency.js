@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         // Validate required fields
-        const requiredFields = ['passenger_name', 'phone', 'train_number', 'coach', 'seat', 'emergency_type', 'description'];
+        const requiredFields = ['passenger_name', 'phone', 'train_number', 'coach', 'seat', 'nearest_station', 'emergency_type', 'description'];
         let isValid = true;
         
         requiredFields.forEach(field => {

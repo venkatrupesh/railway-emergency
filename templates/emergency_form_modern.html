@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-translate="report_emergency">Report Emergency - Railway Emergency System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}">
 </head>
 <body>
     <!-- Site Header -->
@@ -66,48 +66,74 @@
                     </p>
                 </div>
 
-                <div class="card">
-                    <div class="card__header">
-                        <h2 style="margin: 0;" data-translate="emergency_details">Emergency Details</h2>
-                        <p style="margin: var(--space-2) 0 0 0; color: var(--text-muted); font-size: 0.875rem;">
-                            Please provide accurate information for faster response
-                        </p>
+                <div class="card" style="box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); border: 2px solid #fee2e2;">
+                    <div class="card__header" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-bottom: 2px solid #fecaca;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                📋
+                            </div>
+                            <div>
+                                <h2 style="margin: 0; color: #991b1b;" data-translate="emergency_details">Emergency Details</h2>
+                                <p style="margin: 0.25rem 0 0 0; color: #dc2626; font-size: 0.875rem; font-weight: 500;">
+                                    Please provide accurate information for faster response
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
-                    <form id="emergencyForm" class="card__body">
+                    <form id="emergencyForm" class="card__body" style="padding: 2.5rem;">
                         <div id="alertMessage" class="alert" style="display: none;"></div>
 
-                        <div class="form-group">
-                            <label for="passenger_name" class="form-label form-label--required" data-translate="passenger_name">Passenger Name</label>
-                            <input type="text" id="passenger_name" name="passenger_name" class="form-control" required placeholder="Enter full name">
-                        </div>
+                        <!-- Personal Information Section -->
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="font-size: 1.125rem; font-weight: 700; color: #1f2937; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>👤</span> Personal Information
+                            </h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                <div class="form-group">
+                                    <label for="passenger_name" class="form-label form-label--required" data-translate="passenger_name" style="font-weight: 600; color: #374151;">Passenger Name</label>
+                                    <input type="text" id="passenger_name" name="passenger_name" class="form-control" required placeholder="Enter full name" style="padding: 0.875rem 1rem; font-size: 1rem;">
+                                </div>
 
-                        <div class="form-group">
-                            <label for="phone" class="form-label form-label--required" data-translate="phone_number">Phone Number</label>
-                            <input type="tel" id="phone" name="phone" class="form-control" required placeholder="Enter contact number">
-                        </div>
-
-                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-6);">
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <label for="train_number" class="form-label form-label--required" data-translate="train_number">Train Number</label>
-                                <input type="text" id="train_number" name="train_number" class="form-control" required placeholder="e.g., 12301">
-                            </div>
-
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <label for="coach" class="form-label form-label--required" data-translate="coach_number">Coach</label>
-                                <input type="text" id="coach" name="coach" class="form-control" required placeholder="e.g., A1">
-                            </div>
-
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <label for="seat" class="form-label form-label--required" data-translate="seat_number">Seat</label>
-                                <input type="text" id="seat" name="seat" class="form-control" required placeholder="e.g., 23">
+                                <div class="form-group">
+                                    <label for="phone" class="form-label form-label--required" data-translate="phone_number" style="font-weight: 600; color: #374151;">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone" class="form-control" required placeholder="Enter contact number" style="padding: 0.875rem 1rem; font-size: 1rem;">
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="emergency_type" class="form-label form-label--required" data-translate="emergency_type">Emergency Type</label>
-                            <select id="emergency_type" name="emergency_type" class="form-control" required>
-                                <option value="">Select emergency type</option>
+                        <!-- Train Information Section -->
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="font-size: 1.125rem; font-weight: 700; color: #1f2937; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>🚂</span> Train Information
+                            </h3>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                                <div class="form-group">
+                                    <label for="train_number" class="form-label form-label--required" data-translate="train_number" style="font-weight: 600; color: #374151;">Train Number</label>
+                                    <input type="text" id="train_number" name="train_number" class="form-control" required placeholder="e.g., 12301" style="padding: 0.875rem 1rem; font-size: 1rem;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="coach" class="form-label form-label--required" data-translate="coach_number" style="font-weight: 600; color: #374151;">Coach Number</label>
+                                    <input type="text" id="coach" name="coach" class="form-control" required placeholder="e.g., A1" style="padding: 0.875rem 1rem; font-size: 1rem;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="seat" class="form-label form-label--required" data-translate="seat_number" style="font-weight: 600; color: #374151;">Seat Number</label>
+                                    <input type="text" id="seat" name="seat" class="form-control" required placeholder="e.g., 23" style="padding: 0.875rem 1rem; font-size: 1rem;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Emergency Details Section -->
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="font-size: 1.125rem; font-weight: 700; color: #1f2937; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>🚨</span> Emergency Details
+                            </h3>
+                            <div class="form-group">
+                                <label for="emergency_type" class="form-label form-label--required" data-translate="emergency_type" style="font-weight: 600; color: #374151;">Emergency Type</label>
+                                <select id="emergency_type" name="emergency_type" class="form-control" required style="padding: 0.875rem 1rem; font-size: 1rem;">
+                                    <option value="">Select emergency type</option>
                                 <option value="heart_attack" data-translate="heart_attack">Heart Attack</option>
                                 <option value="breathing_difficulty" data-translate="breathing_difficulty">Breathing Difficulty</option>
                                 <option value="severe_pain" data-translate="severe_pain">Severe Pain</option>
@@ -120,26 +146,36 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="description" class="form-label form-label--required" data-translate="description">Description</label>
-                            <textarea id="description" name="description" class="form-control" required placeholder="Describe the emergency situation in detail"></textarea>
+                            <label for="description" class="form-label form-label--required" data-translate="description" style="font-weight: 600; color: #374151;">Description</label>
+                            <textarea id="description" name="description" class="form-control" required placeholder="Describe the emergency situation in detail" style="padding: 0.875rem 1rem; font-size: 1rem; min-height: 120px;"></textarea>
+                        </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="form-label" data-translate="location">Location (Optional)</label>
-                            <button type="button" id="getLocationBtn" class="btn btn--secondary btn--block">
-                                📍 <span data-translate="get_location">Get My Current Location</span>
-                            </button>
-                            <input type="hidden" id="location_lat" name="location_lat">
-                            <input type="hidden" id="location_lng" name="location_lng">
-                            <p id="locationStatus" style="margin-top: var(--space-2); font-size: 0.875rem; color: var(--text-muted);"></p>
+                        <!-- Location Section -->
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="font-size: 1.125rem; font-weight: 700; color: #1f2937; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>📍</span> Location (Optional)
+                            </h3>
+                            <div class="form-group">
+                                <button type="button" id="getLocationBtn" class="btn btn--secondary btn--block" style="padding: 1rem; font-size: 1rem;">
+                                    📍 <span data-translate="get_location">Get My Current Location</span>
+                                </button>
+                                <input type="hidden" id="location_lat" name="location_lat">
+                                <input type="hidden" id="location_lng" name="location_lng">
+                                <p id="locationStatus" style="margin-top: 1rem; font-size: 0.875rem; color: var(--text-muted); text-align: center;"></p>
+                            </div>
                         </div>
 
-                        <div class="card__footer" style="margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--border);">
-                            <button type="submit" class="btn btn--danger btn--large btn--block">
+                        <!-- Submit Section -->
+                        <div style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); padding: 2rem; border-radius: 1rem; border: 2px solid #fecaca; margin-top: 2rem;">
+                            <button type="submit" class="btn btn--danger btn--large btn--block" style="padding: 1.25rem; font-size: 1.25rem; font-weight: 700; box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.3);">
                                 🚨 <span data-translate="submit_report">Submit Emergency Report</span>
                             </button>
-                            <p class="text-center" style="margin-top: var(--space-4); margin-bottom: 0; font-size: 0.875rem; color: var(--text-muted);">
-                                Medical help will be dispatched to the nearest station immediately
+                            <p class="text-center" style="margin-top: 1.5rem; margin-bottom: 0; font-size: 0.875rem; color: #991b1b; font-weight: 600;">
+                                ⚡ Medical help will be dispatched to the nearest station immediately
+                            </p>
+                            <p class="text-center" style="margin-top: 0.5rem; margin-bottom: 0; font-size: 0.75rem; color: #dc2626;">
+                                For life-threatening emergencies, also call <strong>139</strong> (Railway) or <strong>112</strong> (Emergency)
                             </p>
                         </div>
                     </form>

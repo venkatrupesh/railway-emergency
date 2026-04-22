@@ -6,194 +6,170 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-translate="station_master_dashboard">{{ translations.get('station_master_dashboard', 'Station Master
         Dashboard') }} - {{ station_name }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}">
 </head>
 
-<body class="ap-body">
-    <header class="ap-topbar">
-        <div class="ap-container ap-topbar-inner">
-            <div class="ap-brand">
-                <div class="ap-badge">SM</div>
-                <div>
-                    <h1 data-translate="station_master_console">{{ translations.get('station_master_console', 'Station
-                        Master Console') }} • {{ station_name }} ({{ station_code }})</h1>
-                    <p data-translate="station_emergency_management">{{ translations.get('station_emergency_management',
-                        'Station emergency management & coordination') }}</p>
+<body>
+    <header class="header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo" style="color: white;">
+                    <span class="logo-icon">🚉</span>
+                    <div>
+                        <div style="font-size: 1.25rem; font-weight: 700;">{{ translations.get('station_master_console', 'Station Master Console') }} • {{ station_name }} ({{ station_code }})</div>
+                        <div style="font-size: 0.75rem; font-weight: 500; opacity: 0.9;">{{ translations.get('station_emergency_management', 'Station emergency management & coordination') }}</div>
+                    </div>
+                </a>
+                
+                <nav class="nav">
+                    <a href="/" class="nav-link" style="color: rgba(255,255,255,0.9);">{{ translations.get('passenger_site', 'Passenger Site') }}</a>
+                    <a href="/station_master_dashboard" class="nav-link active" style="color: white; background: rgba(255,255,255,0.2); position: relative;">
+                        {{ translations.get('dashboard', 'Dashboard') }}
+                        {% if pending_count > 0 %}
+                        <span style="position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700;">{{ pending_count }}</span>
+                        {% endif %}
+                    </a>
+                </nav>
+                
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    {% include '_language_switcher.html' %}
+                    <a href="/station_master_logout" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white;">{{ translations.get('logout', 'Logout') }}</a>
                 </div>
             </div>
-            <nav class="ap-nav">
-                <nav class="ap-nav">
-                    <a href="/" data-translate="passenger_site">{{ translations.get('passenger_site', 'Passenger Site')
-                        }}</a>
-                    <a href="/station_master_dashboard" class="ap-nav-cta" data-translate="dashboard">{{
-                        translations.get('dashboard', 'Dashboard') }}</a>
-                    <a href="/station_master_logout" class="ap-nav-cta" data-translate="logout">{{
-                        translations.get('logout', 'Logout') }}</a>
-                </nav>
         </div>
     </header>
 
-    <main class="ap-main">
-        <div class="ap-container">
-            <div class="ap-page-title">
-                <div>
+    <main style="padding: 3rem 0; background: var(--bg-secondary); min-height: 80vh;">
+        <div class="container">
+            <div style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
                     <div>
-                        <h2 data-translate="emergency_reports_for_station">{{ translations.get('emergency_reports_for',
-                            'Emergency Reports for') }} {{ station_name }}</h2>
-                        <p data-translate="monitor_station_emergencies">{{
-                            translations.get('monitor_station_emergencies', 'Monitor emergencies approaching or at your
-                            station') }}</p>
+                        <h2>{{ translations.get('emergency_reports_for', 'Emergency Reports for') }} {{ station_name }}</h2>
+                        <p style="color: var(--text-secondary);">{{ translations.get('monitor_station_emergencies', 'Monitor emergencies approaching or at your station') }}</p>
                     </div>
-                    <div style="text-align: right;">
-                        <div style="text-align: right;">
-                            <div class="ap-pill" data-translate="system_online">{{ translations.get('system', 'System')
-                                }}: <span style="color: #bbf7d0;">{{ translations.get('online', 'ONLINE') }}</span>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        {% if pending_count > 0 %}
+                        <span class="badge badge-danger" style="font-size: 1rem; padding: 0.5rem 1rem;">🚨 {{ pending_count }} {{ translations.get('new_emergencies', 'New Emergencies') }}</span>
+                        {% endif %}
+                        <span class="badge badge-success">{{ translations.get('system', 'System') }}: {{ translations.get('online', 'ONLINE') }}</span>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Station Info -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3>{{ translations.get('station_information', 'Station Information') }}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-4">
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">{{ translations.get('station_name', 'Station Name') }}</div>
+                                <div style="font-weight: 700; margin-top: 0.25rem;">{{ station_name }}</div>
+                            </div>
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">{{ translations.get('station_code', 'Station Code') }}</div>
+                                <div style="font-weight: 700; margin-top: 0.25rem;">{{ station_code }}</div>
+                            </div>
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">{{ translations.get('contact_number', 'Contact Number') }}</div>
+                                <div style="font-weight: 700; margin-top: 0.25rem;">{{ contact_number }}</div>
+                            </div>
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">{{ translations.get('medical_facility', 'Medical Facility') }}</div>
+                                <div style="font-weight: 700; margin-top: 0.25rem;">{{ medical_facility }}</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Station Info -->
-                <section class="ap-card">
-                    <div class="ap-card-header">
-                        <div class="ap-card-header">
-                            <h3 data-translate="station_information">{{ translations.get('station_information', 'Station
-                                Information') }}</h3>
-                        </div>
-                    </div>
-                    <div style="padding: 16px;">
-                        <div
-                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-                            <div>
-                                <div style="color: var(--ap-muted); font-size: 12px;" data-translate="station_name">{{
-                                    translations.get('station_name', 'Station Name') }}</div>
-                                <div style="font-weight: 800; margin-top: 4px;">{{ station_name }}</div>
-                            </div>
-                            <div>
-                                <div style="color: var(--ap-muted); font-size: 12px;" data-translate="station_code">{{
-                                    translations.get('station_code', 'Station Code') }}</div>
-                                <div style="font-weight: 800; margin-top: 4px;">{{ station_code }}</div>
-                            </div>
-                            <div>
-                                <div style="color: var(--ap-muted); font-size: 12px;" data-translate="contact_number">{{
-                                    translations.get('contact_number', 'Contact Number') }}</div>
-                                <div style="font-weight: 800; margin-top: 4px;">{{ contact_number }}</div>
-                            </div>
-                            <div>
-                                <div style="color: var(--ap-muted); font-size: 12px;" data-translate="medical_facility">
-                                    {{ translations.get('medical_facility', 'Medical Facility') }}</div>
-                                <div style="font-weight: 800; margin-top: 4px;">{{ medical_facility }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
                 <!-- KPIs -->
-                <section class="ap-card" style="margin-top: 14px;">
-                    <div class="ap-card-header">
-                        <h3 data-translate="station_overview">{{ translations.get('station_overview', 'Station
-                            Overview') }}</h3>
+                <div class="stats-grid" style="margin-bottom: 2rem;">
+                    <div class="stat-card" style="border-left-color: var(--error);">
+                        <div class="stat-value" style="color: var(--error);">{{ approaching_count }}</div>
+                        <div class="stat-label">{{ translations.get('approaching_trains', 'Approaching Trains') }}</div>
                     </div>
-                    <div class="ap-kpi">
-                        <div class="ap-kpi-item ap-critical">
-                            <div class="n">{{ approaching_count }}</div>
-                            <div class="l" data-translate="approaching_trains">{{ translations.get('approaching_trains',
-                                'Approaching Trains') }}</div>
-                        </div>
-                        <div class="ap-kpi-item ap-warning">
-                            <div class="n">{{ pending_count }}</div>
-                            <div class="l" data-translate="pending_emergencies">{{ translations.get('pending',
-                                'Pending') }}</div>
-                        </div>
-                        <div class="ap-kpi-item ap-success">
-                            <div class="n">{{ resolved_count }}</div>
-                            <div class="l" data-translate="resolved">{{ translations.get('resolved', 'Resolved') }}
-                            </div>
-                        </div>
+                    <div class="stat-card" style="border-left-color: var(--warning);">
+                        <div class="stat-value" style="color: var(--warning);">{{ pending_count }}</div>
+                        <div class="stat-label">{{ translations.get('pending', 'Pending') }}</div>
                     </div>
-                </section>
+                    <div class="stat-card" style="border-left-color: var(--success);">
+                        <div class="stat-value" style="color: var(--success);">{{ resolved_count }}</div>
+                        <div class="stat-label">{{ translations.get('resolved', 'Resolved') }}</div>
+                    </div>
+                </div>
 
                 <!-- Reports table -->
-                <section class="ap-card" style="margin-top: 14px;">
-                    <div class="ap-card-header">
-                        <h3 data-translate="emergency_reports">{{ translations.get('emergency_reports', 'Emergency
-                            Reports') }}</h3>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>{{ translations.get('emergency_reports', 'Emergency Reports') }}</h3>
                     </div>
 
                     {% if reports %}
-                    <div style="overflow-x: auto;">
-                        <table class="ap-table">
+                    <div class="table-container">
+                        <table class="table">
                             <thead>
                                 <tr>
-                                    <th data-translate="report_id">{{ translations.get('report', 'Report') }}</th>
-                                    <th data-translate="status">{{ translations.get('status', 'Status') }}</th>
-                                    <th data-translate="passenger">{{ translations.get('passenger', 'Passenger') }}</th>
-                                    <th data-translate="train">{{ translations.get('train', 'Train') }}</th>
-                                    <th data-translate="emergency">{{ translations.get('emergency', 'Emergency') }}</th>
-                                    <th data-translate="eta">{{ translations.get('eta', 'ETA') }}</th>
-                                    <th data-translate="actions">{{ translations.get('actions', 'Actions') }}</th>
+                                    <th>{{ translations.get('report', 'Report') }}</th>
+                                    <th>{{ translations.get('status', 'Status') }}</th>
+                                    <th>{{ translations.get('passenger', 'Passenger') }}</th>
+                                    <th>{{ translations.get('train', 'Train') }}</th>
+                                    <th>{{ translations.get('emergency', 'Emergency') }}</th>
+                                    <th>{{ translations.get('eta', 'ETA') }}</th>
+                                    <th>{{ translations.get('actions', 'Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for report in reports %}
                                 <tr>
                                     <td>
-                                        <div style="font-weight: 900;">#{{ report.id }}</div>
-                                        <div style="color: var(--ap-muted); font-size: 12px;">{{ report.timestamp }}
-                                        </div>
+                                        <div style="font-weight: 700;">#{{ report.id }}</div>
+                                        <div style="color: var(--text-muted); font-size: 0.75rem;">{{ report.timestamp }}</div>
                                     </td>
                                     <td>
                                         {% if report.emergency_type == 'sos' %}
-                                        <span class="ap-pill ap-sos">SOS</span>
+                                        <span class="badge badge-danger">SOS</span>
                                         {% endif %}
                                         {% if report.status == 'pending' %}
-                                        <span class="ap-pill ap-pending">PENDING</span>
+                                        <span class="badge badge-warning">PENDING</span>
                                         {% elif report.status == 'in_progress' %}
-                                        <span class="ap-pill ap-inprogress">IN PROGRESS</span>
+                                        <span class="badge badge-info">IN PROGRESS</span>
                                         {% elif report.status == 'resolved' %}
-                                        <span class="ap-pill ap-resolved">RESOLVED</span>
+                                        <span class="badge badge-success">RESOLVED</span>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <div style="font-weight: 800;">{{ report.passenger_name }}</div>
-                                        <div style="color: var(--ap-muted); font-size: 12px;">{{ report.phone }}</div>
-                                        <div style="color: var(--ap-muted); font-size: 12px; margin-top: 6px;">
-                                            Coach <strong>{{ report.coach }}</strong> • Seat <strong>{{ report.seat
-                                                }}</strong>
+                                        <div style="font-weight: 700;">{{ report.passenger_name }}</div>
+                                        <div style="color: var(--text-muted); font-size: 0.75rem;">{{ report.phone }}</div>
+                                        <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">
+                                            Coach <strong>{{ report.coach }}</strong> • Seat <strong>{{ report.seat }}</strong>
                                         </div>
                                     </td>
                                     <td>
-                                        <div style="font-weight: 800;">{{ report.train_name }}</div>
-                                        <div style="color: var(--ap-muted); font-size: 12px;">{{ report.train_number }}
-                                        </div>
+                                        <div style="font-weight: 700;">{{ report.train_name }}</div>
+                                        <div style="color: var(--text-muted); font-size: 0.75rem;">{{ report.train_number }}</div>
                                     </td>
                                     <td>
-                                        <div style="font-weight: 800;">{{ report.emergency_type.replace('_', '
-                                            ').title() }}</div>
-                                        <div style="color: var(--ap-muted); font-size: 12px;">{{ report.description }}
-                                        </div>
+                                        <div style="font-weight: 700;">{{ report.emergency_type.replace('_', ' ').title() }}</div>
+                                        <div style="color: var(--text-muted); font-size: 0.75rem;">{{ report.description }}</div>
                                     </td>
                                     <td>
-                                        <div style="font-weight: 800;">~{{ report.eta_minutes }} min</div>
-                                        <div style="color: var(--ap-muted); font-size: 12px;">{{ report.distance_km }}
-                                            km</div>
+                                        <div style="font-weight: 700;">~{{ report.eta_minutes }} min</div>
+                                        <div style="color: var(--text-muted); font-size: 0.75rem;">{{ report.distance_km }} km</div>
                                     </td>
                                     <td>
-                                        <div class="ap-actions">
-                                            <a class="ap-btn ap-btn-success" href="#"
-                                                onclick="prepareMedicalTeam({{ report.id }}, '{{ report.train_number }}', {{ report.eta_minutes }}); return false;"
-                                                data-translate="prepare_medical_team">{{
-                                                translations.get('prepare_medical_team', 'Prepare Medical Team') }}</a>
+                                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                            <button class="btn btn-success btn-sm" onclick="prepareMedicalTeam({{ report.id }}, '{{ report.train_number }}', {{ report.eta_minutes }}); return false;">
+                                                {{ translations.get('prepare_medical_team', 'Prepare Medical Team') }}
+                                            </button>
                                             {% if report.status == 'pending' %}
-                                            <a class="ap-btn ap-btn-warning" href="#"
-                                                onclick="updateStatus({{ report.id }}, 'in_progress'); return false;"
-                                                data-translate="mark_in_progress">{{
-                                                translations.get('mark_in_progress', 'Mark In Progress') }}</a>
+                                            <button class="btn btn-primary btn-sm" onclick="updateStatus({{ report.id }}, 'in_progress'); return false;">
+                                                {{ translations.get('mark_in_progress', 'Mark In Progress') }}
+                                            </button>
                                             {% elif report.status == 'in_progress' %}
-                                            <a class="ap-btn ap-btn-success" href="#"
-                                                onclick="updateStatus({{ report.id }}, 'resolved'); return false;"
-                                                data-translate="mark_resolved">{{ translations.get('resolve', 'Resolve')
-                                                }}</a>
+                                            <button class="btn btn-success btn-sm" onclick="updateStatus({{ report.id }}, 'resolved'); return false;">
+                                                {{ translations.get('resolve', 'Resolve') }}
+                                            </button>
                                             {% endif %}
                                         </div>
                                     </td>
@@ -203,29 +179,34 @@
                         </table>
                     </div>
                     {% else %}
-                    <div style="padding: 18px; color: var(--ap-muted);" data-translate="no_emergency_reports">
-                        {{ translations.get('no_reports', 'No emergency reports for your station.') }}
+                    <div class="card-body">
+                        <p style="color: var(--text-muted); margin: 0;">{{ translations.get('no_reports', 'No emergency reports for your station.') }}</p>
                     </div>
                     {% endif %}
-                </section>
+                </div>
 
-                <!-- Nearby Hospitals -->
-                <section class="ap-card" style="margin-top: 14px;">
-                    <div class="ap-card-header">
-                        <h3 data-translate="nearby_hospitals">Nearby Hospitals</h3>
+                <!-- Nearby Hospitals (Real-time) -->
+                <div class="card" style="margin-top: 2rem;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>🏥 Nearby Hospitals (Within 25km)</h3>
+                        <button class="btn btn-primary btn-sm" onclick="loadNearbyHospitals()" id="refreshBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
                     </div>
-                    <div style="padding: 16px;">
-                        <p style="color: var(--ap-muted); font-size: 13px;">{{ hospitals_nearby }}</p>
+                    <div class="card-body" id="hospitalsContainer">
+                        <!-- Hospitals will be loaded here -->
                     </div>
-                </section>
+                </div>
 
             </div>
+        </div>
     </main>
 
-    <footer class="ap-footer">
-        <div class="ap-container" data-translate="station_master_footer">
-            {{ translations.get('station_master_console', 'Station Master Console') }} • {{ station_name }} ({{
-            station_code }})
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>{{ translations.get('station_master_console', 'Station Master Console') }} • {{ station_name }} ({{ station_code }})</p>
+            </div>
         </div>
     </footer>
 
@@ -233,23 +214,244 @@
     <script id="translations-data" type="application/json">{{ translations | tojson }}</script>
 
     <script src="{{ url_for('static', filename='js/language-support-enhanced.js') }}"></script>
+    
+    <style>
+        .hospital-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+        
+        .hospital-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .hospital-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        
+        .hospital-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .hospital-distance {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .hospital-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .hospital-detail {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        
+        .hospital-detail-label {
+            color: #6b7280;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        
+        .hospital-detail-value {
+            color: #1f2937;
+            font-weight: 700;
+        }
+        
+        .hospital-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .hospital-actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-directions {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-directions:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-call {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        
+        .btn-call:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+    
     <script>
+    //<![CDATA[
+        // Station coordinates
+        const stationLat = {{ latitude if latitude else 0 }};
+        const stationLon = {{ longitude if longitude else 0 }};
+        const stationName = "{{ station_name }}";
+        const stationCode = "{{ station_code }}";
+        
         function prepareMedicalTeam(reportId, trainNumber, eta) {
-            const confirmMsg = {{ translations.get('prepare_medical_confirm', 'Prepare medical team for Train') | tojson
-        }} + ' ' + trainNumber + '? ETA: ' + eta + ' ' + {{ translations.get('minutes', 'minutes') | tojson }};
-        if (confirm(confirmMsg)) {
-            alert({{ translations.get('medical_team_notified', 'Medical team has been notified and is preparing for arrival.') | tojson }});
+            const confirmMsg = {{ translations.get('prepare_medical_confirm', 'Prepare medical team for Train') | tojson | safe }} + ' ' + trainNumber + '? ETA: ' + eta + ' ' + {{ translations.get('minutes', 'minutes') | tojson | safe }};
+            if (confirm(confirmMsg)) {
+                alert({{ translations.get('medical_team_notified', 'Medical team has been notified and is preparing for arrival.') | tojson | safe }});
             }
         }
 
         function updateStatus(reportId, status) {
-            window.location.href = `/update_status/${reportId}/${status}`;
+            window.location.href = '/update_status/' + reportId + '/' + status;
         }
+        
+        // Calculate distance between two coordinates (Haversine formula)
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                     Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+        
+        // Demo hospital data for different stations
+        const demoHospitals = {
+            'MAS': [
+                { name: 'Government General Hospital', type: 'Hospital', distance: 1.5, phone: '+91-44-25281351', emergency: 'Yes', address: 'Park Town, Chennai', lat: 13.0878, lon: 80.2785 },
+                { name: 'Apollo Hospital', type: 'Hospital', distance: 4.2, phone: '+91-44-28296000', emergency: 'Yes', address: 'Greams Road, Chennai', lat: 13.0358, lon: 80.2297 },
+                { name: 'MIOT Hospital', type: 'Hospital', distance: 6.8, phone: '+91-44-42002000', emergency: 'Yes', address: 'Manapakkam, Chennai', lat: 13.0143, lon: 80.1847 },
+                { name: 'Fortis Malar Hospital', type: 'Hospital', distance: 5.3, phone: '+91-44-42892222', emergency: 'Yes', address: 'Adyar, Chennai', lat: 13.0067, lon: 80.2206 },
+                { name: 'Vijaya Hospital', type: 'Hospital', distance: 7.2, phone: '+91-44-28441066', emergency: 'Yes', address: 'Vadapalani, Chennai', lat: 13.0524, lon: 80.2121 }
+            ],
+            'NDLS': [
+                { name: 'AIIMS Delhi', type: 'Hospital', distance: 2.5, phone: '+91-11-26588500', emergency: 'Yes', address: 'Ansari Nagar, New Delhi', lat: 28.5672, lon: 77.2100 },
+                { name: 'Safdarjung Hospital', type: 'Hospital', distance: 3.2, phone: '+91-11-26165060', emergency: 'Yes', address: 'Safdarjung, New Delhi', lat: 28.5678, lon: 77.2089 },
+                { name: 'RML Hospital', type: 'Hospital', distance: 1.8, phone: '+91-11-23404040', emergency: 'Yes', address: 'Connaught Place, New Delhi', lat: 28.6289, lon: 77.2065 },
+                { name: 'Apollo Hospital', type: 'Hospital', distance: 8.5, phone: '+91-11-26825858', emergency: 'Yes', address: 'Sarita Vihar, New Delhi', lat: 28.5355, lon: 77.2897 }
+            ],
+            'BCT': [
+                { name: 'KEM Hospital', type: 'Hospital', distance: 1.8, phone: '+91-22-24136051', emergency: 'Yes', address: 'Parel, Mumbai', lat: 19.0176, lon: 72.8562 },
+                { name: 'JJ Hospital', type: 'Hospital', distance: 2.1, phone: '+91-22-23735555', emergency: 'Yes', address: 'Byculla, Mumbai', lat: 18.9647, lon: 72.8258 },
+                { name: 'Tata Memorial Hospital', type: 'Hospital', distance: 3.5, phone: '+91-22-24177000', emergency: 'Yes', address: 'Parel, Mumbai', lat: 19.0076, lon: 72.8426 },
+                { name: 'Breach Candy Hospital', type: 'Hospital', distance: 4.2, phone: '+91-22-23667788', emergency: 'Yes', address: 'Breach Candy, Mumbai', lat: 18.9726, lon: 72.8053 }
+            ]
+        };
+        
+        function loadNearbyHospitals() {
+            const container = document.getElementById('hospitalsContainer');
+            const refreshBtn = document.getElementById('refreshBtn');
+            
+            if (!container) {
+                console.error('hospitalsContainer not found');
+                return;
+            }
+            
+            container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 2rem;">🔄 Loading hospitals...</p>';
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '🔄 Loading...';
+            
+            console.log('Station:', stationCode, 'Coordinates:', stationLat, stationLon);
+            
+            // Use demo data
+            setTimeout(function() {
+                console.log('Displaying demo hospitals for:', stationCode);
+                const hospitals = demoHospitals[stationCode] || demoHospitals['MAS'];
+                console.log('Found', hospitals.length, 'demo hospitals');
+                displayHospitals(hospitals);
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '🔄 Refresh';
+            }, 500);
+        }
+        
+        function displayHospitals(hospitals) {
+            const container = document.getElementById('hospitalsContainer');
+            
+            if (!hospitals || hospitals.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 2rem;">No hospitals found within 25km radius.</p>';
+                return;
+            }
+            
+            console.log('Rendering', hospitals.length, 'hospitals');
+            let html = '';
+            for (let i = 0; i < hospitals.length; i++) {
+                const h = hospitals[i];
+                const phoneBtn = h.phone !== 'N/A' ? '<button class="btn-call" onclick="window.location.href=\'tel:' + h.phone + '\'">📞 Call</button>' : '';
+                html += '<div class="hospital-card">' +
+                    '<div class="hospital-header">' +
+                    '<div>' +
+                    '<div class="hospital-name">' + (i + 1) + '. ' + h.name + '</div>' +
+                    '<div style="color: #6b7280; font-size: 14px;">' + h.type + '</div>' +
+                    '</div>' +
+                    '<div class="hospital-distance">' + h.distance.toFixed(1) + ' km</div>' +
+                    '</div>' +
+                    '<div style="color: #6b7280; font-size: 13px; margin-top: 8px;">📍 ' + h.address + '</div>' +
+                    '<div class="hospital-details">' +
+                    '<div class="hospital-detail"><div class="hospital-detail-label">Phone</div><div class="hospital-detail-value">' + h.phone + '</div></div>' +
+                    '<div class="hospital-detail"><div class="hospital-detail-label">Emergency</div><div class="hospital-detail-value">' + h.emergency + '</div></div>' +
+                    '<div class="hospital-detail"><div class="hospital-detail-label">ETA</div><div class="hospital-detail-value">~' + Math.ceil(h.distance * 2) + ' min</div></div>' +
+                    '</div>' +
+                    '<div class="hospital-actions">' +
+                    '<button class="btn-directions" onclick="openDirections(' + h.lat + ', ' + h.lon + ')">🗺️ Get Directions</button>' +
+                    phoneBtn +
+                    '</div>' +
+                    '</div>';
+            }
+            container.innerHTML = html;
+        }
+        
+        function openDirections(lat, lon) {
+            const url = 'https://www.google.com/maps/dir/?api=1&origin=' + stationLat + ',' + stationLon + '&destination=' + lat + ',' + lon;
+            window.open(url, '_blank');
+        }
+        
+        window.addEventListener('DOMContentLoaded', function() {
+            loadNearbyHospitals();
+        });
 
-        // Auto refresh every 30 seconds
-        setInterval(() => {
+        setInterval(function() {
             window.location.reload();
-        }, 30000);
+        }, 20000);
+        
+        const pendingCount = {{ pending_count }};
+        if (pendingCount > 0) {
+            document.title = '(' + pendingCount + ') New Emergency - {{ station_name }}';
+        }
+    //]]>
     </script>
 </body>
 

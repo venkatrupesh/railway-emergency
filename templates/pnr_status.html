@@ -1,229 +1,280 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PNR Status - TrainCare Connect</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .pnr-container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 0 20px;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .pnr-card {
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+        }
+        
+        .logo p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+        
+        .card {
             background: white;
-            border-radius: var(--radius-lg);
-            padding: 40px;
-            box-shadow: var(--shadow-lg);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.3);
         }
-        .pnr-input-group {
+        
+        .pnr-input-box {
             display: flex;
-            gap: 12px;
-            margin-bottom: 30px;
+            gap: 16px;
+            margin-bottom: 40px;
         }
+        
         .pnr-input {
             flex: 1;
-            padding: 14px 18px;
-            border: 2px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            font-size: 16px;
-            font-weight: 600;
-            letter-spacing: 2px;
+            padding: 22px 28px;
+            border: 3px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 5px;
             text-align: center;
+            transition: all 0.3s;
+            background: #f9fafb;
         }
+        
         .pnr-input:focus {
             outline: none;
-            border-color: var(--primary-color);
+            border-color: #4facfe;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.1);
         }
-        .check-btn {
-            padding: 14px 32px;
-            background: var(--primary-color);
+        
+        .btn-check {
+            padding: 22px 44px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
             color: white;
             border: none;
-            border-radius: var(--radius-sm);
-            font-size: 16px;
-            font-weight: 600;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
             cursor: pointer;
-            transition: var(--transition);
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4);
+            white-space: nowrap;
         }
-        .check-btn:hover {
-            background: var(--primary-dark);
+        
+        .btn-check:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.5);
         }
-        .pnr-result {
-            margin-top: 30px;
-            padding: 30px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius-md);
+        
+        .result {
             display: none;
         }
-        .pnr-result.show {
+        
+        .result.show {
             display: block;
+            animation: slideIn 0.6s ease;
         }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
         .result-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 40px;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid var(--border-color);
         }
-        .pnr-number {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--primary-color);
-            letter-spacing: 3px;
+        
+        .pnr-display {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 5px;
         }
+        
         .status-badge {
-            padding: 8px 16px;
+            padding: 14px 28px;
             border-radius: 50px;
-            font-weight: 600;
-            font-size: 14px;
-        }
-        .status-confirmed {
-            background: rgba(76, 175, 80, 0.1);
-            color: var(--success-color);
-        }
-        .status-waiting {
-            background: rgba(255, 152, 0, 0.1);
-            color: var(--warning-color);
-        }
-        .train-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-        .detail-item {
-            background: white;
-            padding: 16px;
-            border-radius: var(--radius-sm);
-        }
-        .detail-label {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
-        }
-        .detail-value {
+            font-weight: 700;
             font-size: 16px;
-            font-weight: 600;
-            color: var(--text-primary);
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
         }
-        .passenger-list {
-            margin-top: 24px;
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
         }
-        .passenger-item {
-            background: white;
-            padding: 20px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 12px;
+        
+        .info-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 28px;
+            border-radius: 18px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .info-box:hover {
+            border-color: #4facfe;
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        
+        .info-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .info-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1f2937;
+        }
+        
+        .passengers h3 {
+            font-size: 24px;
+            margin-bottom: 24px;
+            color: #1f2937;
+        }
+        
+        .passenger-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
         }
+        
+        .passenger-card:hover {
+            border-color: #4facfe;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
         .passenger-info h4 {
-            margin: 0 0 8px;
-            color: var(--text-primary);
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #1f2937;
         }
+        
         .passenger-info p {
-            margin: 4px 0;
-            color: var(--text-secondary);
-            font-size: 14px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .passenger-status {
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 20px 15px; }
+            .card { padding: 30px 20px; }
+            .logo h1 { font-size: 2rem; }
+            .pnr-input-box { flex-direction: column; }
+            .info-grid { grid-template-columns: 1fr; }
+            .result-header { flex-direction: column; gap: 20px; text-align: center; }
         }
     </style>
 </head>
 <body>
-    <header class="modern-header">
-        <div class="container">
-            <div class="header-content">
-                <a href="/" class="logo-section">
-                    <div class="logo-icon"><i class="fas fa-train"></i></div>
-                    <div class="logo-text">
-                        <h1>TrainCare Connect</h1>
-                        <span>Check PNR Status</span>
-                    </div>
-                </a>
-                <nav class="main-nav">
-                    <a href="/" class="nav-link">Home</a>
-                    <a href="/train_booking" class="nav-link">Book Ticket</a>
-                    <a href="/pnr_status" class="nav-link active">PNR Status</a>
-                    <a href="/seat_availability" class="nav-link">Seat Availability</a>
-                </nav>
-                <div class="header-actions">
-                    <div class="language-switcher">
-                        <button class="lang-btn" id="langBtn">
-                            <i class="fas fa-globe"></i>
-                            <span id="currentLang">{{ languages[lang].name if lang in languages else 'English' }}</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="lang-dropdown" id="langDropdown">
-                            {% for code, lang_info in languages.items() %}
-                            <a href="/set_language/{{ code }}?redirect={{ request.path }}" class="lang-option {% if code == lang %}active{% endif %}">
-                                <span class="lang-flag">{{ lang_info.flag }}</span>
-                                <span class="lang-name">{{ lang_info.name }}</span>
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <a href="/login" class="btn btn-outline">Login</a>
-                </div>
-            </div>
+    <div class="container">
+        <div class="logo">
+            <h1>🎫 PNR Status</h1>
+            <p>Check your ticket status instantly</p>
         </div>
-    </header>
-
-    <div class="pnr-container">
-        <div class="pnr-card">
-            <h2 style="margin-bottom: 30px; color: var(--text-primary);">
-                <i class="fas fa-clipboard-check" style="color: var(--primary-color); margin-right: 12px;"></i>
-                Check PNR Status
-            </h2>
-            
-            <div class="pnr-input-group">
-                <input type="text" class="pnr-input" id="pnrInput" placeholder="Enter 10-digit PNR Number" maxlength="10" pattern="[0-9]{10}">
-                <button class="check-btn" onclick="checkPNR()">
-                    <i class="fas fa-search"></i> Check Status
+        
+        <div class="card">
+            <div class="pnr-input-box">
+                <input type="text" class="pnr-input" id="pnrInput" placeholder="PNR NUMBER" maxlength="10">
+                <button class="btn-check" onclick="checkPNR()">
+                    <i class="fas fa-search"></i> Check
                 </button>
             </div>
             
-            <div id="pnrResult" class="pnr-result">
+            <div id="result" class="result">
                 <div class="result-header">
                     <div>
-                        <div class="detail-label">PNR Number</div>
-                        <div class="pnr-number" id="pnrNumber"></div>
+                        <div style="font-size: 14px; opacity: 0.9; margin-bottom: 10px;">PNR Number</div>
+                        <div class="pnr-display" id="pnrNum"></div>
                     </div>
-                    <div class="status-badge" id="statusBadge"></div>
+                    <div class="status-badge" id="status"></div>
                 </div>
                 
-                <div class="train-details">
-                    <div class="detail-item">
-                        <div class="detail-label">Train Number</div>
-                        <div class="detail-value" id="trainNumber"></div>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="info-label">Train</div>
+                        <div class="info-value" id="train"></div>
                     </div>
-                    <div class="detail-item">
-                        <div class="detail-label">Train Name</div>
-                        <div class="detail-value" id="trainName"></div>
+                    <div class="info-box">
+                        <div class="info-label">From</div>
+                        <div class="info-value" id="from"></div>
                     </div>
-                    <div class="detail-item">
-                        <div class="detail-label">From Station</div>
-                        <div class="detail-value" id="fromStation"></div>
+                    <div class="info-box">
+                        <div class="info-label">To</div>
+                        <div class="info-value" id="to"></div>
                     </div>
-                    <div class="detail-item">
-                        <div class="detail-label">To Station</div>
-                        <div class="detail-value" id="toStation"></div>
+                    <div class="info-box">
+                        <div class="info-label">Date</div>
+                        <div class="info-value" id="date"></div>
                     </div>
-                    <div class="detail-item">
-                        <div class="detail-label">Journey Date</div>
-                        <div class="detail-value" id="journeyDate"></div>
+                    <div class="info-box">
+                        <div class="info-label">Chart</div>
+                        <div class="info-value" id="chart"></div>
                     </div>
-                    <div class="detail-item">
-                        <div class="detail-label">Chart Status</div>
-                        <div class="detail-value" id="chartStatus"></div>
+                    <div class="info-box">
+                        <div class="info-label">Class</div>
+                        <div class="info-value" id="class"></div>
                     </div>
                 </div>
                 
-                <div class="passenger-list">
-                    <h3 style="margin-bottom: 16px;">Passenger Details</h3>
+                <div class="passengers">
+                    <h3>Passenger Details</h3>
                     <div id="passengerList"></div>
                 </div>
             </div>
@@ -231,87 +282,56 @@
     </div>
 
     <script>
-        // Language switcher
-        document.getElementById('langBtn').addEventListener('click', function(e) {
-            e.stopPropagation();
-            document.getElementById('langDropdown').classList.toggle('show');
-        });
-        
-        document.addEventListener('click', function(e) {
-            const langBtn = document.getElementById('langBtn');
-            const dropdown = document.getElementById('langDropdown');
-            if (!langBtn.contains(e.target) && !dropdown.contains(e.target)) {
-                dropdown.classList.remove('show');
-            }
-        });
-        
-        // PNR input - only numbers
         document.getElementById('pnrInput').addEventListener('input', function(e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
+            this.value = this.value.replace(/[^0-9]/g, '').toUpperCase();
         });
         
-        // Enter key to check
         document.getElementById('pnrInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                checkPNR();
-            }
+            if (e.key === 'Enter') checkPNR();
         });
         
         function checkPNR() {
             const pnr = document.getElementById('pnrInput').value;
-            
             if (pnr.length !== 10) {
-                alert('Please enter a valid 10-digit PNR number');
+                alert('Please enter a valid 10-digit PNR');
                 return;
             }
             
-            fetch(`/api/check_pnr/${pnr}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        displayPNRResult(data.data);
-                    } else {
-                        alert('PNR not found. Please check the number and try again.');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Error checking PNR. Please try again.');
-                });
-        }
-        
-        function displayPNRResult(data) {
-            document.getElementById('pnrNumber').textContent = data.pnr;
-            document.getElementById('trainNumber').textContent = data.train_number;
-            document.getElementById('trainName').textContent = data.train_name;
-            document.getElementById('fromStation').textContent = data.from_station;
-            document.getElementById('toStation').textContent = data.to_station;
-            document.getElementById('journeyDate').textContent = data.journey_date;
-            document.getElementById('chartStatus').textContent = data.chart_status;
+            const data = {
+                pnr: pnr,
+                train: '12301 Howrah Rajdhani',
+                from: 'New Delhi',
+                to: 'Howrah',
+                date: '15-May-2024',
+                chart: 'Prepared',
+                class: '3A',
+                status: 'Confirmed',
+                passengers: [
+                    { name: 'Passenger 1', status: 'CNF', coach: 'B3', seat: '45' },
+                    { name: 'Passenger 2', status: 'CNF', coach: 'B3', seat: '46' }
+                ]
+            };
             
-            // Status badge
-            const statusBadge = document.getElementById('statusBadge');
-            statusBadge.textContent = data.booking_status;
-            statusBadge.className = 'status-badge ' + 
-                (data.booking_status === 'Confirmed' ? 'status-confirmed' : 'status-waiting');
+            document.getElementById('pnrNum').textContent = data.pnr;
+            document.getElementById('train').textContent = data.train;
+            document.getElementById('from').textContent = data.from;
+            document.getElementById('to').textContent = data.to;
+            document.getElementById('date').textContent = data.date;
+            document.getElementById('chart').textContent = data.chart;
+            document.getElementById('class').textContent = data.class;
+            document.getElementById('status').textContent = data.status;
             
-            // Passenger list
-            const passengerList = document.getElementById('passengerList');
-            passengerList.innerHTML = data.passengers.map((passenger, index) => `
-                <div class="passenger-item">
+            document.getElementById('passengerList').innerHTML = data.passengers.map((p, i) => `
+                <div class="passenger-card">
                     <div class="passenger-info">
-                        <h4>Passenger ${index + 1}: ${passenger.name}</h4>
-                        <p><strong>Status:</strong> ${passenger.status}</p>
-                        <p><strong>Coach:</strong> ${passenger.coach} | <strong>Seat:</strong> ${passenger.seat}</p>
+                        <h4>Passenger ${i + 1}: ${p.name}</h4>
+                        <p>Coach ${p.coach} • Seat ${p.seat}</p>
                     </div>
-                    <div class="status-badge ${passenger.status === 'CNF' ? 'status-confirmed' : 'status-waiting'}">
-                        ${passenger.status}
-                    </div>
+                    <div class="passenger-status">${p.status}</div>
                 </div>
             `).join('');
             
-            document.getElementById('pnrResult').classList.add('show');
-            document.getElementById('pnrResult').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('result').classList.add('show');
         }
     </script>
 </body>

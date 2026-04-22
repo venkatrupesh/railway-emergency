@@ -4,214 +4,666 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>{{ translations.get('user_dashboard', 'User Dashboard') }} - {{ translations.get('railway_emergency_system',
         'Railway Emergency System') }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}?v=2.0">
 </head>
 
 <body>
-    <!-- Site Header -->
-    <header class="site-header" role="banner">
+    <!-- Header -->
+    <header class="header">
         <div class="container">
-            <div class="site-header__inner">
-                <a href="/" class="site-header__logo">
-                    <div class="site-header__logo-icon">👤</div>
-                    <div class="site-header__logo-text">
-                        <h1 class="site-header__logo-title">{{ translations.get('railway_emergency_system', 'Railway
-                            Emergency System') }}</h1>
-                        <p class="site-header__logo-subtitle">{{ translations.get('passenger_dashboard', 'Passenger
-                            Dashboard') }} - {{ translations.get('welcome', 'Welcome') }}, {{ username }}</p>
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <span class="logo-icon">👤</span>
+                    <div>
+                        <div style="font-size: 1.25rem; font-weight: 700;">{{ translations.get('railway_emergency_system', 'Railway Emergency System') }}</div>
+                        <div style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">{{ translations.get('passenger_dashboard', 'Passenger Dashboard') }} - {{ translations.get('welcome', 'Welcome') }}, {{ username }}</div>
                     </div>
                 </a>
 
-                <nav class="site-header__nav" aria-label="Main navigation">
-                    <a href="/" class="site-header__nav-link">{{ translations.get('home', 'Home') }}</a>
-                    <a href="/emergency" class="site-header__nav-link">{{ translations.get('report_emergency', 'Report
-                        Emergency') }}</a>
-                    <a href="/user_dashboard" class="site-header__nav-link site-header__nav-link--active">{{
-                        translations.get('dashboard', 'Dashboard') }}</a>
-                    <a href="/train_search" class="site-header__nav-link">{{ translations.get('search_trains', 'Search
-                        Trains') }}</a>
+                <nav class="nav">
+                    <a href="/" class="nav-link">{{ translations.get('home', 'Home') }}</a>
+                    <a href="/emergency" class="nav-link">{{ translations.get('report_emergency', 'Report Emergency') }}</a>
+                    <a href="/user_dashboard" class="nav-link active">{{ translations.get('dashboard', 'Dashboard') }}</a>
+                    <a href="/train_search" class="nav-link">{{ translations.get('search_trains', 'Search Trains') }}</a>
                 </nav>
 
-                <div class="site-header__actions">
-                    <div class="lang-switcher">
-                        <button class="lang-switcher__button" id="langBtn" aria-label="Select language"
-                            aria-expanded="false">
-                            <span>🌐</span>
-                            <span id="currentLang">{{ languages[lang].name if lang in languages else 'English' }}</span>
-                            <span>▼</span>
-                        </button>
-                        <div class="lang-switcher__dropdown" id="langDropdown">
-                            {% for code, lang_info in languages.items() %}
-                            <a href="/set_language/{{ code }}?redirect={{ request.path }}"
-                                class="lang-switcher__option {% if code == lang %}lang-switcher__option--active{% endif %}">
-                                <span>{{ lang_info.flag }}</span>
-                                <span>{{ lang_info.name }}</span>
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <a href="/logout" class="btn btn--secondary"
-                        style="background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.3);">{{
-                        translations.get('logout', 'Logout') }}</a>
+                <div class="flex gap-2">
+                    {% include '_language_switcher.html' %}
+                    <a href="/logout" class="btn btn-secondary btn-sm">{{ translations.get('logout', 'Logout') }}</a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main role="main">
-        <section class="section">
+    <main>
+        <section style="padding: 3rem 0; background: var(--bg-secondary);">
             <div class="container">
-                <!-- Page Header -->
-                <div style="margin-bottom: var(--space-8);">
+                <div style="margin-bottom: 3rem;">
                     <h1>{{ translations.get('emergency_services_dashboard', 'Emergency Services Dashboard') }}</h1>
-                    <p style="color: var(--text-secondary);">{{ translations.get('emergency_services_desc', 'Quick
-                        access to emergency reporting and assistance services') }}</p>
+                    <p style="color: var(--text-secondary);">{{ translations.get('emergency_services_desc', 'Quick access to emergency reporting and assistance services') }}</p>
                 </div>
 
                 <!-- SOS Emergency Section -->
-                <div class="card" style="border: 3px solid var(--error); margin-bottom: var(--space-6);">
-                    <div class="card__header"
-                        style="background: linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%); border-bottom: 2px solid var(--error);">
-                        <h2 style="color: var(--error); margin: 0;">🚨 {{ translations.get('sos_alert_title', 'EMERGENCY
-                            SOS ALERT') }}</h2>
-                        <p style="margin: var(--space-2) 0 0 0; color: var(--text-secondary);">{{
-                            translations.get('life_threatening_warning', 'For immediate life-threatening situations,
-                            fire, or serious accidents') }}</p>
+                <div class="card" style="border: 3px solid var(--error); margin-bottom: 2rem;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%); border-bottom: 2px solid var(--error);">
+                        <h2 style="color: var(--error); margin: 0;">🚨 {{ translations.get('sos_alert_title', 'EMERGENCY SOS ALERT') }}</h2>
+                        <p style="margin: 0.5rem 0 0 0; color: var(--text-secondary);">{{ translations.get('life_threatening_warning', 'For immediate life-threatening situations, fire, or serious accidents') }}</p>
                     </div>
-                    <div class="card__body" style="text-align: center; padding: var(--space-8);">
-                        <p style="margin-bottom: var(--space-6); font-size: 1.125rem;">
-                            {{ translations.get('sos_instruction', 'Use SOS Alert only for critical emergencies
-                            requiring immediate response') }}
+                    <div class="card-body" style="text-align: center; padding: 3rem;">
+                        <p style="margin-bottom: 2rem; font-size: 1.125rem;">
+                            {{ translations.get('sos_instruction', 'Use SOS Alert only for critical emergencies requiring immediate response') }}
                         </p>
-                        <button id="sosButton" class="btn btn--danger btn--large" onclick="sendSOSAlert()"
-                            style="min-width: 300px;">
+                        <button id="sosButton" class="btn btn-danger btn-lg" onclick="sendSOSAlert()" style="min-width: 300px;">
                             🚨 {{ translations.get('send_sos_alert', 'SEND SOS ALERT') }}
                         </button>
-                        <p
-                            style="margin-top: var(--space-4); margin-bottom: 0; font-size: 0.875rem; color: var(--text-muted);">
-                            <strong>{{ translations.get('emergency_helpline', 'Emergency Helpline') }}:</strong> {{
-                            translations.get('call', 'Call') }} <a href="tel:139" style="font-weight: 700;">139</a> ({{
-                            translations.get('railway', 'Railway') }}) {{ translations.get('or', 'or') }} <a
-                                href="tel:112" style="font-weight: 700;">112</a> ({{
-                            translations.get('national_emergency', 'National Emergency') }})
+                        <p style="margin-top: 1rem; margin-bottom: 0; font-size: 0.875rem; color: var(--text-muted);">
+                            <strong>{{ translations.get('emergency_helpline', 'Emergency Helpline') }}:</strong> {{ translations.get('call', 'Call') }} <a href="tel:139" style="font-weight: 700;">139</a> ({{ translations.get('railway', 'Railway') }}) {{ translations.get('or', 'or') }} <a href="tel:112" style="font-weight: 700;">112</a> ({{ translations.get('national_emergency', 'National Emergency') }})
                         </p>
                     </div>
                 </div>
 
                 <!-- Quick Actions -->
-                <div
-                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-8);">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem;">
+                    <!-- Medical Emergency Card -->
                     <div class="card">
-                        <div class="card__header">
-                            <h3>{{ translations.get('medical_emergency', 'Medical Emergency') }}</h3>
+                        <div class="card-header" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border-bottom: none;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <span style="font-size: 2rem;">🚨</span>
+                                <h3 style="margin: 0; color: white;">{{ translations.get('medical_emergency', 'Medical Emergency') }}</h3>
+                            </div>
                         </div>
-                        <div class="card__body">
-                            <p style="margin-bottom: var(--space-4);">{{ translations.get('report_emergency_desc',
-                                'Report medical emergencies during your train journey') }}</p>
-                            <a href="/emergency" class="btn btn--primary btn--block">{{
-                                translations.get('report_emergency', 'Report Emergency') }}</a>
+                        <div class="card-body" style="text-align: center; padding: 2rem;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🏥</div>
+                            <p style="margin-bottom: 1.5rem; font-size: 1rem; color: var(--text-secondary); line-height: 1.6;">
+                                {{ translations.get('report_emergency_desc', 'Report medical emergencies during your train journey') }}
+                            </p>
+                            <a href="/emergency" class="btn btn-danger btn-lg" style="width: 100%; font-size: 1.125rem; padding: 1rem;">
+                                🚨 {{ translations.get('report_emergency', 'Report Emergency') }}
+                            </a>
+                            <div style="margin-top: 1rem; padding: 1rem; background: #fef3c7; border-radius: 0.5rem; border-left: 4px solid #f59e0b;">
+                                <p style="margin: 0; font-size: 0.875rem; color: #92400e; font-weight: 600;">
+                                    ⚠️ For immediate help, call <strong>139</strong> (Railway) or <strong>112</strong> (Emergency)
+                                </p>
+                            </div>
                         </div>
                     </div>
 
+                    <!-- Track Train Card -->
                     <div class="card">
-                        <div class="card__header">
-                            <h3>{{ translations.get('track_train', 'Track My Train') }}</h3>
+                        <div class="card-header" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-bottom: none;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <span style="font-size: 2rem;">🚆</span>
+                                <h3 style="margin: 0; color: white;">{{ translations.get('track_train', 'Track My Train') }}</h3>
+                            </div>
                         </div>
-                        <div class="card__body">
-                            <p style="margin-bottom: var(--space-4);">{{ translations.get('track_train_desc', 'Get
-                                current location and status of your train') }}</p>
-                            <a href="/train_search" class="btn btn--outline btn--block">{{
-                                translations.get('search_trains', 'Search Trains') }}</a>
-                            <a href="/train_tracker" class="btn btn--outline btn--block"
-                                style="margin-top: var(--space-2);">{{ translations.get('advanced_tracker', 'Advanced
-                                Tracker') }}</a>
+                        <div class="card-body" style="padding: 1.5rem;">
+                            <p style="margin-bottom: 1.5rem; font-size: 0.95rem; color: var(--text-secondary);">
+                                {{ translations.get('track_train_desc', 'Get current location and status of your train') }}
+                            </p>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <a href="/train_search" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                    <span>🔍</span>
+                                    <span>{{ translations.get('search_trains', 'Search Trains') }}</span>
+                                </a>
+                                <a href="/train_tracker" class="btn btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                    <span>📍</span>
+                                    <span>{{ translations.get('advanced_tracker', 'Advanced Tracker') }}</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
 
+                    <!-- My Reports Card -->
                     <div class="card">
-                        <div class="card__header">
-                            <h3>{{ translations.get('my_reports', 'My Reports') }}</h3>
+                        <div class="card-header" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-bottom: none;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <span style="font-size: 2rem;">📊</span>
+                                <h3 style="margin: 0; color: white;">{{ translations.get('my_reports', 'My Reports') }}</h3>
+                            </div>
                         </div>
-                        <div class="card__body">
-                            <p style="margin-bottom: var(--space-4);">{{ translations.get('view_reports_desc', 'View
-                                your submitted emergency reports') }}</p>
-                            <button class="btn btn--outline btn--block" onclick="viewMyReports()">{{
-                                translations.get('view_reports', 'View Reports') }}</button>
+                        <div class="card-body">
+                            {% if my_reports and my_reports|length > 0 %}
+                            <div style="text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: var(--radius-lg); border: 2px solid #3b82f6;">
+                                <div style="font-size: 4rem; margin-bottom: 1rem;">📊</div>
+                                <div style="font-size: 3rem; font-weight: 700; color: #2563eb; margin-bottom: 0.5rem;">
+                                    {{ my_reports|length }}
+                                </div>
+                                <p style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #1e40af;">
+                                    Emergency Report{% if my_reports|length > 1 %}s{% endif %} Submitted
+                                </p>
+                                <p style="margin: 1rem 0 0 0; font-size: 0.875rem; color: #6b7280;">
+                                    Total reports submitted to admin dashboard
+                                </p>
+                            </div>
+                            
+                            <!-- Report Status Breakdown -->
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem;">
+                                {% set pending_count = my_reports|selectattr('9', 'equalto', 'pending')|list|length %}
+                                {% set in_progress_count = my_reports|selectattr('9', 'equalto', 'in_progress')|list|length %}
+                                {% set resolved_count = my_reports|selectattr('9', 'equalto', 'resolved')|list|length %}
+                                
+                                <div style="text-align: center; padding: 1.5rem; background: white; border-radius: var(--radius); border: 2px solid #f59e0b;">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">⏱️</div>
+                                    <div style="font-size: 2rem; font-weight: 700; color: #f59e0b;">{{ pending_count }}</div>
+                                    <div style="font-size: 0.875rem; color: #6b7280; font-weight: 600;">Pending</div>
+                                </div>
+                                
+                                <div style="text-align: center; padding: 1.5rem; background: white; border-radius: var(--radius); border: 2px solid #3b82f6;">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">⏳</div>
+                                    <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">{{ in_progress_count }}</div>
+                                    <div style="font-size: 0.875rem; color: #6b7280; font-weight: 600;">In Progress</div>
+                                </div>
+                                
+                                <div style="text-align: center; padding: 1.5rem; background: white; border-radius: var(--radius); border: 2px solid #10b981;">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">✓</div>
+                                    <div style="font-size: 2rem; font-weight: 700; color: #10b981;">{{ resolved_count }}</div>
+                                    <div style="font-size: 0.875rem; color: #6b7280; font-weight: 600;">Resolved</div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div style="text-align: center; padding: 3rem 2rem; background: var(--bg-secondary); border-radius: var(--radius-lg);">
+                                <p style="font-size: 3rem; margin-bottom: 1rem;">📋</p>
+                                <div style="font-size: 3rem; font-weight: 700; color: #6b7280; margin-bottom: 0.5rem;">0</div>
+                                <p style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #6b7280;">Emergency Reports Submitted</p>
+                                <p style="margin: 1rem 0 1.5rem 0; color: var(--text-muted); font-size: 0.875rem;">You haven't submitted any emergency reports yet</p>
+                                <a href="/emergency" class="btn btn-primary">Report Emergency</a>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
-                </div>
 
                 <!-- Current Location Display -->
                 <div class="card" id="locationCard" style="display: none;">
-                    <div class="card__header">
+                    <div class="card-header">
                         <h3>📍 {{ translations.get('current_location', 'Current Location') }}</h3>
                     </div>
-                    <div class="card__body">
+                    <div class="card-body">
                         <div id="currentLocationDisplay"></div>
-                        <button class="btn btn--outline" onclick="updateLocation()"
-                            style="margin-top: var(--space-4);">{{ translations.get('refresh_location', 'Refresh
-                            Location') }}</button>
+                        <button class="btn btn-outline" onclick="updateLocation()" style="margin-top: 1rem;">{{ translations.get('refresh_location', 'Refresh Location') }}</button>
+                    </div>
+                </div>
+
+                <!-- Railway Services Section -->
+                <div style="margin-top: 4rem;">
+                    <div style="text-align: center; margin-bottom: 3rem;">
+                        <h2 style="font-size: 2rem; font-weight: 700; color: #1f2937; margin-bottom: 0.5rem;">🚆 Railway Services</h2>
+                        <p style="color: #6b7280; font-size: 1.125rem;">Access all railway services and features in one place</p>
+                    </div>
+
+                    <!-- Services Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 3rem;">
+                        <!-- Train Search -->
+                        <a href="/train_search" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);">🔍</div>
+                                <h3 class="service-card-title">Train Search</h3>
+                                <p class="service-card-desc">Search trains by route and schedule</p>
+                            </div>
+                        </a>
+
+                        <!-- Train Tracker -->
+                        <a href="/train_tracker" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.3);">📍</div>
+                                <h3 class="service-card-title">Live Tracker</h3>
+                                <p class="service-card-desc">Track train location in real-time</p>
+                            </div>
+                        </a>
+
+                        <!-- Crowd Monitor -->
+                        <a href="/crowd_monitor" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.3);">👥</div>
+                                <h3 class="service-card-title">Crowd Monitor</h3>
+                                <p class="service-card-desc">Check coach occupancy levels</p>
+                            </div>
+                        </a>
+
+                        <!-- AI Health Assistant -->
+                        <a href="/medical_bot" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.3);">🤖</div>
+                                <h3 class="service-card-title">AI Health Bot</h3>
+                                <p class="service-card-desc">Get medical guidance instantly</p>
+                            </div>
+                        </a>
+
+                        <!-- PNR Status -->
+                        <a href="/pnr_status" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.3);">🎫</div>
+                                <h3 class="service-card-title">PNR Status</h3>
+                                <p class="service-card-desc">Check your ticket status</p>
+                            </div>
+                        </a>
+
+                        <!-- Seat Availability -->
+                        <a href="/seat_availability" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.3);">💺</div>
+                                <h3 class="service-card-title">Seat Availability</h3>
+                                <p class="service-card-desc">Check available seats</p>
+                            </div>
+                        </a>
+
+                        <!-- Train Schedule -->
+                        <a href="/train_schedule" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(20, 184, 166, 0.3);">📅</div>
+                                <h3 class="service-card-title">Train Schedule</h3>
+                                <p class="service-card-desc">View train timings</p>
+                            </div>
+                        </a>
+
+                        <!-- Fare Enquiry -->
+                        <a href="/fare_enquiry" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.3);">💰</div>
+                                <h3 class="service-card-title">Fare Enquiry</h3>
+                                <p class="service-card-desc">Check ticket prices</p>
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Site Footer -->
-    <footer class="site-footer" role="contentinfo">
-        <div class="container">
-            <div class="site-footer__inner">
-                <div class="site-footer__section">
-                    <h3>Passenger Services</h3>
-                    <ul>
-                        <li><a href="/emergency">Report Emergency</a></li>
-                        <li><a href="/train_search">Search Trains</a></li>
-                        <li><a href="/train_tracker">Track Train</a></li>
-                    </ul>
-                </div>
-                <div class="site-footer__section">
-                    <h3>Emergency Contacts</h3>
-                    <ul>
-                        <li><a href="tel:139">Railway Emergency: 139</a></li>
-                        <li><a href="tel:112">National Emergency: 112</a></li>
-                        <li><a href="tel:108">Ambulance: 108</a></li>
-                    </ul>
+    <script>
+        // Force display service card text immediately on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const titles = document.querySelectorAll('.service-card-title');
+            const descs = document.querySelectorAll('.service-card-desc');
+            
+            titles.forEach(function(title) {
+                title.style.display = 'block';
+                title.style.visibility = 'visible';
+                title.style.opacity = '1';
+            });
+            
+            descs.forEach(function(desc) {
+                desc.style.display = 'block';
+                desc.style.visibility = 'visible';
+                desc.style.opacity = '1';
+            });
+            
+            console.log('Service cards initialized:', titles.length, 'titles and', descs.length, 'descriptions');
+        });
+    </script>
+
+    <style>
+        /* Service Card Hover Effects */
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #3b82f6 !important;
+        }
+        
+        /* Ensure all service cards have proper styling */
+        a[href^="/train_search"] .card,
+        a[href^="/train_tracker"] .card,
+        a[href^="/crowd_monitor"] .card,
+        a[href^="/medical_bot"] .card,
+        a[href^="/pnr_status"] .card,
+        a[href^="/seat_availability"] .card,
+        a[href^="/train_schedule"] .card,
+        a[href^="/fare_enquiry"] .card {
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Service card titles and descriptions */
+        a[href^="/train_search"] h3,
+        a[href^="/train_tracker"] h3,
+        a[href^="/crowd_monitor"] h3,
+        a[href^="/medical_bot"] h3,
+        a[href^="/pnr_status"] h3,
+        a[href^="/seat_availability"] h3,
+        a[href^="/train_schedule"] h3,
+        a[href^="/fare_enquiry"] h3 {
+            font-size: 1.125rem !important;
+            font-weight: 700 !important;
+            color: #1f2937 !important;
+            margin-bottom: 0.5rem !important;
+            display: block !important;
+        }
+        
+        a[href^="/train_search"] p,
+        a[href^="/train_tracker"] p,
+        a[href^="/crowd_monitor"] p,
+        a[href^="/medical_bot"] p,
+        a[href^="/pnr_status"] p,
+        a[href^="/seat_availability"] p,
+        a[href^="/train_schedule"] p,
+        a[href^="/fare_enquiry"] p {
+            font-size: 0.875rem !important;
+            color: #6b7280 !important;
+            margin: 0 !important;
+            display: block !important;
+            line-height: 1.5 !important;
+        }
+        
+        /* Icon containers */
+        a[href^="/train_search"] div[style*="width: 80px"],
+        a[href^="/train_tracker"] div[style*="width: 80px"],
+        a[href^="/crowd_monitor"] div[style*="width: 80px"],
+        a[href^="/medical_bot"] div[style*="width: 80px"],
+        a[href^="/pnr_status"] div[style*="width: 80px"],
+        a[href^="/seat_availability"] div[style*="width: 80px"],
+        a[href^="/train_schedule"] div[style*="width: 80px"],
+        a[href^="/fare_enquiry"] div[style*="width: 80px"] {
+            transition: transform 0.3s ease;
+        }
+        
+        a:hover div[style*="width: 80px"] {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        /* Responsive grid */
+        @media (max-width: 1200px) {
+            div[style*="grid-template-columns: repeat(4, 1fr)"] {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            div[style*="grid-template-columns: repeat(4, 1fr)"],
+            div[style*="grid-template-columns: repeat(3, 1fr)"] {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            div[style*="grid-template-columns: repeat(4, 1fr)"],
+            div[style*="grid-template-columns: repeat(3, 1fr)"],
+            div[style*="grid-template-columns: repeat(2, 1fr)"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+                            font-weight: 700 !important;
+                            color: #1f2937 !important;
+                            margin: 0 0 0.75rem 0 !important;
+                            visibility: visible !important;
+                            opacity: 1 !important;
+                        }
+                        
+                        .service-card-desc {
+                            display: block !important;
+                            font-size: 0.95rem !important;
+                            color: #6b7280 !important;
+                            margin: 0 !important;
+                            line-height: 1.5 !important;
+                            visibility: visible !important;
+                            opacity: 1 !important;
+                        }
+                        
+                        .service-card-wrapper {
+                            text-decoration: none !important;
+                            color: inherit !important;
+                        }
+                        
+                        .service-card-inner {
+                            text-align: center;
+                            padding: 2rem 1.5rem;
+                            transition: all 0.3s;
+                            cursor: pointer;
+                            border: 2px solid transparent;
+                            height: 100%;
+                            min-height: 260px;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+                            background: white;
+                            border-radius: 12px;
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                        }
+                        
+                        .service-card-inner:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+                            border-color: #3b82f6;
+                        }
+                    </style>
+
+                    <!-- Services Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 3rem;">
+                        <!-- Train Search -->
+                        <a href="/train_search" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);">🔍</div>
+                                <h3 class="service-card-title">Train Search</h3>
+                                <p class="service-card-desc">Search trains by route and schedule</p>
+                            </div>
+                        </a>
+
+                        <!-- Train Tracker -->
+                        <a href="/train_tracker" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.3);">📍</div>
+                                <h3 class="service-card-title">Live Tracker</h3>
+                                <p class="service-card-desc">Track train location in real-time</p>
+                            </div>
+                        </a>
+
+                        <!-- Crowd Monitor -->
+                        <a href="/crowd_monitor" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.3);">👥</div>
+                                <h3 class="service-card-title">Crowd Monitor</h3>
+                                <p class="service-card-desc">Check coach occupancy levels</p>
+                            </div>
+                        </a>
+
+                        <!-- AI Health Assistant -->
+                        <a href="/medical_bot" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.3);">🤖</div>
+                                <h3 class="service-card-title">AI Health Bot</h3>
+                                <p class="service-card-desc">Get medical guidance instantly</p>
+                            </div>
+                        </a>
+
+                        <!-- PNR Status -->
+                        <a href="/pnr_status" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.3);">🎫</div>
+                                <h3 class="service-card-title">PNR Status</h3>
+                                <p class="service-card-desc">Check your ticket status</p>
+                            </div>
+                        </a>
+
+                        <!-- Seat Availability -->
+                        <a href="/seat_availability" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.3);">💺</div>
+                                <h3 class="service-card-title">Seat Availability</h3>
+                                <p class="service-card-desc">Check available seats</p>
+                            </div>
+                        </a>
+
+                        <!-- Train Schedule -->
+                        <a href="/train_schedule" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(20, 184, 166, 0.3);">📅</div>
+                                <h3 class="service-card-title">Train Schedule</h3>
+                                <p class="service-card-desc">View train timings</p>
+                            </div>
+                        </a>
+
+                        <!-- Fare Enquiry -->
+                        <a href="/fare_enquiry" class="service-card-wrapper">
+                            <div class="service-card-inner">
+                                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.3);">💰</div>
+                                <h3 class="service-card-title">Fare Enquiry</h3>
+                                <p class="service-card-desc">Check ticket prices</p>
+                            </div>
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="site-footer__bottom">
-                <p>{{ translations.get('copyright', '&copy; 2024 Railway Medical Emergency Response System. Ministry of
-                    Railways.') }}</p>
+        </section>
+    </main>
+
+    <script>
+        // Force display service card text immediately on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const titles = document.querySelectorAll('.service-card-title');
+            const descs = document.querySelectorAll('.service-card-desc');
+            
+            titles.forEach(function(title) {
+                title.style.display = 'block';
+                title.style.visibility = 'visible';
+                title.style.opacity = '1';
+            });
+            
+            descs.forEach(function(desc) {
+                desc.style.display = 'block';
+                desc.style.visibility = 'visible';
+                desc.style.opacity = '1';
+            });
+            
+            console.log('Service cards initialized:', titles.length, 'titles and', descs.length, 'descriptions');
+        });
+    </script>
+
+    <style>
+        /* Service Card Styles - COMPLETE FIX */
+        .service-card-wrapper {
+            text-decoration: none !important;
+            color: inherit !important;
+            display: block !important;
+        }
+        
+        .service-card-inner {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #e5e7eb;
+            height: 100%;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .service-card-inner:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: #3b82f6;
+        }
+        
+        .service-card-title {
+            display: block !important;
+            font-size: 1.125rem !important;
+            font-weight: 700 !important;
+            color: #1f2937 !important;
+            margin: 0 0 0.75rem 0 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        .service-card-desc {
+            display: block !important;
+            font-size: 0.95rem !important;
+            color: #6b7280 !important;
+            margin: 0 !important;
+            line-height: 1.5 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Icon animation */
+        .service-card-inner:hover div[style*="width: 80px"] {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        /* Card Hover Effects */
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #3b82f6 !important;
+        }
+        
+        /* Responsive grid */
+        @media (max-width: 1200px) {
+            div[style*="grid-template-columns: repeat(4, 1fr)"] {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            div[style*="grid-template-columns: repeat(4, 1fr)"],
+            div[style*="grid-template-columns: repeat(3, 1fr)"] {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            div[style*="grid-template-columns: repeat(4, 1fr)"],
+            div[style*="grid-template-columns: repeat(3, 1fr)"],
+            div[style*="grid-template-columns: repeat(2, 1fr)"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3>Passenger Services</h3>
+                    <a href="/emergency">Report Emergency</a>
+                    <a href="/train_search">Search Trains</a>
+                    <a href="/train_tracker">Track Train</a>
+                </div>
+                <div>
+                    <h3>Emergency Contacts</h3>
+                    <a href="tel:139">Railway Emergency: 139</a>
+                    <a href="tel:112">National Emergency: 112</a>
+                    <a href="tel:108">Ambulance: 108</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>{{ translations.get('copyright', '&copy; 2024 Railway Medical Emergency Response System. Ministry of Railways.') }}</p>
             </div>
         </div>
     </footer>
 
-    <!-- Translations Data -->
-    <script id="translations-data" type="application/json">{{ translations | tojson }}</script>
-
-    <script src="{{ url_for('static', filename='js/language-support-enhanced.js') }}"></script>
     <script src="{{ url_for('static', filename='js/location-enhanced.js') }}"></script>
     <script>
-        // Language Switcher
-        document.getElementById('langBtn').addEventListener('click', function (e) {
-            e.stopPropagation();
-            const dropdown = document.getElementById('langDropdown');
-            const isExpanded = this.getAttribute('aria-expanded') === 'true';
-            dropdown.classList.toggle('lang-switcher__dropdown--show');
-            this.setAttribute('aria-expanded', !isExpanded);
-        });
-
-        document.addEventListener('click', function (e) {
-            const langBtn = document.getElementById('langBtn');
-            const dropdown = document.getElementById('langDropdown');
-            if (!langBtn.contains(e.target) && !dropdown.contains(e.target)) {
-                dropdown.classList.remove('lang-switcher__dropdown--show');
-                langBtn.setAttribute('aria-expanded', 'false');
+        // Toggle reports section visibility (defined first to ensure it's available)
+        function toggleReportsSection() {
+            console.log('toggleReportsSection called');
+            const section = document.getElementById('myReportsSection');
+            if (!section) {
+                console.error('myReportsSection not found');
+                return;
             }
-        });
-
+            if (section.style.display === 'none' || section.style.display === '') {
+                section.style.display = 'block';
+                // Scroll to the section
+                setTimeout(() => {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            } else {
+                section.style.display = 'none';
+            }
+        }
+        
+        console.log('toggleReportsSection function loaded');
+        
         // Get and display current location
         async function updateLocation() {
             const locationCard = document.getElementById('locationCard');

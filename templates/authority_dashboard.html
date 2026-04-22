@@ -6,96 +6,81 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ translations.get('operations_console', 'Operations Console') }} - {{ translations.get('emergency_reports',
         'Emergency Reports') }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}">
 </head>
 
-<body class="ap-body">
-    <header class="ap-topbar">
-        <div class="ap-container ap-topbar-inner">
-            <div class="ap-brand">
-                <div class="ap-badge">OPS</div>
-                <div>
-                    <h1>{{ translations.get('railway_emergency_system', 'TrainCare Connect') }} • {{
-                        translations.get('operations_console', 'Operations Console') }}</h1>
-                    <p>{{ translations.get('response_coordination', 'Emergency reports & response coordination') }}</p>
-                </div>
+<body>
+    <header class="header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo" style="color: white;">
+                    <span class="logo-icon">🛡️</span>
+                    <div>
+                        <div style="font-size: 1.25rem; font-weight: 700;">{{ translations.get('railway_emergency_system', 'TrainCare Connect') }} • {{ translations.get('operations_console', 'Operations Console') }}</div>
+                        <div style="font-size: 0.75rem; font-weight: 500; opacity: 0.9;">{{ translations.get('response_coordination', 'Emergency reports & response coordination') }}</div>
+                    </div>
+                </a>
+                <nav class="nav">
+                    <a href="/" class="nav-link" style="color: rgba(255,255,255,0.9);">{{ translations.get('passenger_site', 'Passenger Site') }}</a>
+                    <a href="/authority_dashboard" class="nav-link active" style="color: white; background: rgba(255,255,255,0.2);">{{ translations.get('dashboard', 'Dashboard') }}</a>
+                    <a href="/logout" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white;">{{ translations.get('logout', 'Logout') }}</a>
+                </nav>
             </div>
-            <nav class="ap-nav">
-                <a href="/" title="{{ translations.get('passenger_site', 'Passenger Site') }}">{{
-                    translations.get('passenger_site', 'Passenger Site') }}</a>
-                <a href="/authority_dashboard" class="ap-nav-cta">{{ translations.get('dashboard', 'Dashboard') }}</a>
-                <a href="/logout" class="ap-nav-cta">{{ translations.get('logout', 'Logout') }}</a>
-            </nav>
         </div>
     </header>
 
-    <main class="ap-main">
-        <div class="ap-container">
-            <div class="ap-page-title">
-                <div>
-                    <h2>{{ translations.get('emergency_reports', 'Emergency Reports') }}</h2>
-                    <p>{{ translations.get('monitor_reports_desc', 'Monitor incoming passenger reports, review train
-                        context, and update response status.') }}</p>
-                </div>
-                <div style="text-align: right;">
-                    <div style="text-align: right;">
-                        <div class="ap-pill">{{ translations.get('system', 'System') }}: <span
-                                style="color: #bbf7d0;">{{ translations.get('online', 'ONLINE') }}</span></div>
+    <main style="padding: 3rem 0; background: var(--bg-secondary); min-height: 80vh;">
+        <div class="container">
+            <div style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h2>{{ translations.get('emergency_reports', 'Emergency Reports') }}</h2>
+                        <p style="color: var(--text-secondary);">{{ translations.get('monitor_reports_desc', 'Monitor incoming passenger reports, review train context, and update response status.') }}</p>
+                    </div>
+                    <div>
+                        <span class="badge badge-success">{{ translations.get('system', 'System') }}: {{ translations.get('online', 'ONLINE') }}</span>
                     </div>
                 </div>
             </div>
 
             <!-- KPIs -->
-            <section class="ap-card">
-                <div class="ap-card-header">
-                    <h3>{{ translations.get('operational_overview', 'Operational Overview') }}</h3>
-                    <div class="ap-toolbar">
-                        <span class="ap-pill">{{ translations.get('auto_refresh', 'Auto refresh') }}: 30s</span>
-                    </div>
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card" style="border-left-color: var(--error);">
+                    <div class="stat-value" style="color: var(--error);">{{ sos_count }}</div>
+                    <div class="stat-label">{{ translations.get('sos_alerts', 'SOS alerts') }}</div>
                 </div>
-                <div class="ap-kpi">
-                    <div class="ap-kpi-item ap-critical">
-                        <div class="n">{{ sos_count }}</div>
-                        <div class="l">{{ translations.get('sos_alerts', 'SOS alerts') }}</div>
-                    </div>
-                    <div class="ap-kpi-item ap-warning">
-                        <div class="n">{{ pending_count }}</div>
-                        <div class="l">{{ translations.get('pending', 'Pending') }}</div>
-                    </div>
-                    <div class="ap-kpi-item">
-                        <div class="n">{{ total_count }}</div>
-                        <div class="l">{{ translations.get('total_reports', 'Total reports') }}</div>
-                    </div>
-                    <div class="ap-kpi-item ap-success">
-                        <div class="n">{{ resolved_count }}</div>
-                        <div class="l">{{ translations.get('resolved', 'Resolved') }}</div>
-                    </div>
+                <div class="stat-card" style="border-left-color: var(--warning);">
+                    <div class="stat-value" style="color: var(--warning);">{{ pending_count }}</div>
+                    <div class="stat-label">{{ translations.get('pending', 'Pending') }}</div>
                 </div>
-            </section>
+                <div class="stat-card" style="border-left-color: var(--primary);">
+                    <div class="stat-value" style="color: var(--primary);">{{ total_count }}</div>
+                    <div class="stat-label">{{ translations.get('total_reports', 'Total reports') }}</div>
+                </div>
+                <div class="stat-card" style="border-left-color: var(--success);">
+                    <div class="stat-value" style="color: var(--success);">{{ resolved_count }}</div>
+                    <div class="stat-label">{{ translations.get('resolved', 'Resolved') }}</div>
+                </div>
+            </div>
 
             <!-- Reports table -->
-            <section class="ap-card" style="margin-top: 14px;">
-                <div class="ap-card-header">
-                    <h3>{{ translations.get('reports_queue', 'Reports Queue') }}</h3>
-                    <div class="ap-toolbar">
-                        <div class="ap-filters" role="tablist" aria-label="Filters">
-                            <button class="ap-chip active" onclick="filterReports('all')">{{ translations.get('all',
-                                'All') }}</button>
-                            <button class="ap-chip" onclick="filterReports('sos')">{{ translations.get('sos', 'SOS')
-                                }}</button>
-                            <button class="ap-chip" onclick="filterReports('pending')">{{ translations.get('pending',
-                                'Pending') }}</button>
-                            <button class="ap-chip" onclick="filterReports('in_progress')">{{
-                                translations.get('in_progress', 'In progress') }}</button>
-                            <button class="ap-chip" onclick="filterReports('resolved')">{{ translations.get('resolved',
-                                'Resolved') }}</button>
+            <div class="card">
+                <div class="card-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>{{ translations.get('reports_queue', 'Reports Queue') }}</h3>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-primary" onclick="filterReports('all')">{{ translations.get('all', 'All') }}</button>
+                            <button class="btn btn-sm" onclick="filterReports('sos')">{{ translations.get('sos', 'SOS') }}</button>
+                            <button class="btn btn-sm" onclick="filterReports('pending')">{{ translations.get('pending', 'Pending') }}</button>
+                            <button class="btn btn-sm" onclick="filterReports('in_progress')">{{ translations.get('in_progress', 'In progress') }}</button>
+                            <button class="btn btn-sm" onclick="filterReports('resolved')">{{ translations.get('resolved', 'Resolved') }}</button>
                         </div>
                     </div>
                 </div>
 
                 {% if enhanced_reports %}
-                <div style="overflow-x: auto;">
-                    <table class="ap-table" id="reportsTable">
+                <div class="table-container">
+                    <table class="table" id="reportsTable">
                         <thead>
                             <tr>
                                 <th style="width: 90px;">{{ translations.get('report', 'Report') }}</th>
@@ -103,8 +88,7 @@
                                 <th>{{ translations.get('passenger', 'Passenger') }}</th>
                                 <th>{{ translations.get('train', 'Train') }}</th>
                                 <th>{{ translations.get('emergency', 'Emergency') }}</th>
-                                <th style="width: 210px;">{{ translations.get('nearest_station', 'Nearest station') }}
-                                </th>
+                                <th style="width: 210px;">{{ translations.get('nearest_station', 'Nearest station') }}</th>
                                 <th style="width: 240px;">{{ translations.get('actions', 'Actions') }}</th>
                             </tr>
                         </thead>
@@ -112,96 +96,71 @@
                             {% for item in enhanced_reports %}
                             {% set status = item.report[9] %}
                             {% set is_sos = (item.report[6] == 'sos') %}
-                            <tr class="report-row" data-status="{{ status }}"
-                                data-type="{{ 'sos' if is_sos else 'normal' }}">
+                            <tr class="report-row" data-status="{{ status }}" data-type="{{ 'sos' if is_sos else 'normal' }}">
                                 <td>
-                                    <div style="font-weight: 900;">#{{ item.report[0] }}</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px;">{{ item.report[10] }}</div>
+                                    <div style="font-weight: 700;">#{{ item.report[0] }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem;">{{ item.report[10] }}</div>
                                 </td>
                                 <td>
                                     {% if is_sos %}
-                                    <span class="ap-pill ap-sos">SOS</span>
+                                    <span class="badge badge-danger">SOS</span>
                                     {% endif %}
-
                                     {% if status == 'pending' %}
-                                    <span class="ap-pill ap-pending">PENDING</span>
+                                    <span class="badge badge-warning">PENDING</span>
                                     {% elif status == 'in_progress' %}
-                                    <span class="ap-pill ap-inprogress">IN PROGRESS</span>
+                                    <span class="badge badge-info">IN PROGRESS</span>
                                     {% elif status == 'resolved' %}
-                                    <span class="ap-pill ap-resolved">RESOLVED</span>
+                                    <span class="badge badge-success">RESOLVED</span>
                                     {% else %}
-                                    <span class="ap-pill">{{ status|upper }}</span>
+                                    <span class="badge">{{ status|upper }}</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <div style="font-weight: 800;">{{ item.report[1] }}</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px;">{{ item.report[2] }}</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px; margin-top: 6px;">
-                                        Coach <strong style="color: var(--ap-ink);">{{ item.report[4] }}</strong> • Seat
-                                        <strong style="color: var(--ap-ink);">{{ item.report[5] }}</strong>
+                                    <div style="font-weight: 700;">{{ item.report[1] }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem;">{{ item.report[2] }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">
+                                        Coach <strong>{{ item.report[4] }}</strong> • Seat <strong>{{ item.report[5] }}</strong>
                                     </div>
                                 </td>
                                 <td>
-                                    <div style="font-weight: 800;">{{ item.train_location.train_name }}</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px;">{{ item.report[3] }}</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px; margin-top: 6px;">
+                                    <div style="font-weight: 700;">{{ item.train_location.train_name }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem;">{{ item.report[3] }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">
                                         {{ item.train_location.last_station }} → {{ item.train_location.next_station }}
                                     </div>
-                                    <div style="color: var(--ap-muted); font-size: 12px;">
+                                    <div style="color: var(--text-muted); font-size: 0.75rem;">
                                         Speed: {{ item.train_location.speed|round(1) }} km/h
                                     </div>
                                 </td>
                                 <td>
-                                    <div style="font-weight: 800;">{{ item.report[6].replace('_', ' ').title() }}</div>
-                                    <div
-                                        style="color: var(--ap-muted); font-size: 12px; line-height: 1.5; margin-top: 6px;">
+                                    <div style="font-weight: 700;">{{ item.report[6].replace('_', ' ').title() }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem; line-height: 1.5; margin-top: 0.25rem;">
                                         {{ item.report[7] }}
                                     </div>
                                 </td>
                                 <td>
                                     {% if item.nearest_stations and item.nearest_stations|length > 0 %}
-                                    <div style="font-weight: 800;">{{ item.nearest_stations[0].name }} ({{
-                                        item.nearest_stations[0].code }})</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px;">{{
-                                        translations.get('distance', 'Distance') }}: {{
-                                        item.nearest_stations[0].distance_km }} km • ETA: ~{{
-                                        item.nearest_stations[0].eta_minutes }} min</div>
-                                    <div style="color: var(--ap-muted); font-size: 12px;">{{ translations.get('contact',
-                                        'Contact') }}: {{ item.nearest_stations[0].contact }}</div>
+                                    <div style="font-weight: 700;">{{ item.nearest_stations[0].name }} ({{ item.nearest_stations[0].code }})</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem;">Distance: {{ item.nearest_stations[0].distance_km }} km • ETA: ~{{ item.nearest_stations[0].eta_minutes }} min</div>
+                                    <div style="color: var(--text-muted); font-size: 0.75rem;">Contact: {{ item.nearest_stations[0].contact }}</div>
                                     {% else %}
-                                    <div style="color: var(--ap-muted);">{{ translations.get('not_available', 'Not
-                                        available') }}</div>
+                                    <div style="color: var(--text-muted);">Not available</div>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <div class="ap-actions">
-                                        <a class="ap-btn ap-btn-primary" href="#"
-                                            onclick="viewLiveTracking('{{ item.report[3] }}'); return false;">{{
-                                            translations.get('live_tracking', 'Live tracking') }}</a>
-                                        <a class="ap-btn ap-btn-success" href="#"
-                                            onclick="openMedicalResponse({{ item.report[0] }}); return false;">{{
-                                            translations.get('medical_response', 'Medical response') }}</a>
-
+                                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                        <button class="btn btn-primary btn-sm" onclick="viewLiveTracking('{{ item.report[3] }}'); return false;">Live tracking</button>
+                                        <button class="btn btn-success btn-sm" onclick="openMedicalResponse({{ item.report[0] }}); return false;">Medical response</button>
                                         {% if item.nearest_stations and item.nearest_stations|length > 0 %}
-                                        <a class="ap-btn" href="#"
-                                            onclick="alertStationManager('{{ item.nearest_stations[0].code }}', '{{ item.nearest_stations[0].manager_name }}', '{{ item.nearest_stations[0].manager_phone }}', {{ item.nearest_stations[0].eta_minutes }}); return false;">{{
-                                            translations.get('alert_manager', 'Alert manager') }}</a>
+                                        <button class="btn btn-sm" onclick="alertStationManager('{{ item.nearest_stations[0].code }}', '{{ item.nearest_stations[0].manager_name }}', '{{ item.nearest_stations[0].manager_phone }}', {{ item.nearest_stations[0].eta_minutes }}); return false;">Alert manager</button>
                                         {% else %}
-                                        <span class="ap-btn" style="opacity: 0.55; cursor: not-allowed;">{{
-                                            translations.get('alert_manager', 'Alert manager') }}</span>
+                                        <button class="btn btn-sm" style="opacity: 0.5; cursor: not-allowed;" disabled>Alert manager</button>
                                         {% endif %}
-
                                         {% if status == 'pending' %}
-                                        <a class="ap-btn ap-btn-warning" href="#"
-                                            onclick="updateStatus({{ item.report[0] }}, 'in_progress'); return false;">{{
-                                            translations.get('mark_in_progress', 'Mark in progress') }}</a>
-                                        <a class="ap-btn ap-btn-success" href="#"
-                                            onclick="updateStatus({{ item.report[0] }}, 'resolved'); return false;">{{
-                                            translations.get('resolve', 'Resolve') }}</a>
+                                        <button class="btn btn-sm" style="background: var(--warning); color: white;" onclick="updateStatus({{ item.report[0] }}, 'in_progress'); return false;">Mark in progress</button>
+                                        <button class="btn btn-success btn-sm" onclick="updateStatus({{ item.report[0] }}, 'resolved'); return false;">Resolve</button>
                                         {% elif status == 'in_progress' %}
-                                        <a class="ap-btn ap-btn-success" href="#"
-                                            onclick="updateStatus({{ item.report[0] }}, 'resolved'); return false;">{{
-                                            translations.get('resolve', 'Resolve') }}</a>
+                                        <button class="btn btn-success btn-sm" onclick="updateStatus({{ item.report[0] }}, 'resolved'); return false;">Resolve</button>
                                         {% endif %}
                                     </div>
                                 </td>
@@ -211,41 +170,36 @@
                     </table>
                 </div>
                 {% else %}
-                <div style="padding: 18px; color: var(--ap-muted);">
-                    {{ translations.get('no_reports', 'No emergency reports found.') }}
+                <div class="card-body">
+                    <p style="color: var(--text-muted); margin: 0;">{{ translations.get('no_reports', 'No emergency reports found.') }}</p>
                 </div>
                 {% endif %}
-            </section>
+            </div>
 
-            <section class="ap-card" style="margin-top: 14px;">
-                <div class="ap-card-header">
+            <div class="card" style="margin-top: 2rem;">
+                <div class="card-header">
                     <h3>{{ translations.get('system_status', 'System status') }}</h3>
-                    <div class="ap-toolbar">
-                        <span class="ap-pill">{{ translations.get('emergency_system', 'Emergency system') }} <span
-                                style="color: #bbf7d0; margin-left: 6px;">{{ translations.get('operational',
-                                'OPERATIONAL') }}</span></span>
-                        <span class="ap-pill">{{ translations.get('train_context', 'Train context') }} <span
-                                style="color: #bbf7d0; margin-left: 6px;">{{ translations.get('active', 'ACTIVE')
-                                }}</span></span>
-                        <span class="ap-pill">{{ translations.get('station_network', 'Station network') }} <span
-                                style="color: #bbf7d0; margin-left: 6px;">{{ translations.get('connected', 'CONNECTED')
-                                }}</span></span>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                        <span class="badge badge-success">{{ translations.get('emergency_system', 'Emergency system') }}: OPERATIONAL</span>
+                        <span class="badge badge-success">{{ translations.get('train_context', 'Train context') }}: ACTIVE</span>
+                        <span class="badge badge-success">{{ translations.get('station_network', 'Station network') }}: CONNECTED</span>
                     </div>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin: 0;">
+                        {{ translations.get('system_notes', 'Notes: This dashboard uses the current database and simulated train context fallback when real APIs are unavailable.') }}
+                    </p>
                 </div>
-                <div style="padding: 16px; color: var(--ap-muted); font-size: 13px; line-height: 1.6;">
-                    {{ translations.get('system_notes', 'Notes: This dashboard uses the current database and simulated
-                    train context fallback when real APIs are unavailable.') }}
-                </div>
-            </section>
+            </div>
 
         </div>
     </main>
 
-    <footer class="ap-footer">
-        <div class="ap-container">
-            {{ translations.get('authorized_personnel', 'Authorized personnel only') }} • {{
-            translations.get('railway_emergency_system', 'TrainCare Connect') }} {{
-            translations.get('operations_console', 'Operations Console') }}
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>{{ translations.get('authorized_personnel', 'Authorized personnel only') }} • {{ translations.get('railway_emergency_system', 'TrainCare Connect') }} {{ translations.get('operations_console', 'Operations Console') }}</p>
+            </div>
         </div>
     </footer>
 
@@ -283,11 +237,16 @@
         }
 
         function filterReports(filter) {
-            const chips = document.querySelectorAll('.ap-chip');
-            chips.forEach(c => c.classList.remove('active'));
+            const buttons = document.querySelectorAll('.card-header button');
+            buttons.forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-sm');
+            });
 
-            const btn = Array.from(chips).find(c => (c.textContent || '').toLowerCase().includes(filter.replace('_', ' ')));
-            if (btn) btn.classList.add('active');
+            const activeBtn = Array.from(buttons).find(btn => btn.textContent.toLowerCase().includes(filter.replace('_', ' ')));
+            if (activeBtn) {
+                activeBtn.classList.add('btn-primary');
+            }
 
             const rows = document.querySelectorAll('.report-row');
             rows.forEach(row => {
@@ -304,17 +263,17 @@
         }
 
         function updateStatus(reportId, status) {
-            // Uses your existing backend route (GET update)
             window.location.href = `/update_status/${reportId}/${status}`;
         }
 
         // Default filter
         filterReports('all');
 
-        // Auto refresh
+        // PERFORMANCE FIX: Increased auto-refresh to 60 seconds instead of 30
+        // This reduces server load and improves page performance
         setInterval(() => {
             window.location.reload();
-        }, 30000);
+        }, 60000); // Changed from 30000 to 60000
     </script>
 </body>
 

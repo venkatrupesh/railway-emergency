@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Station Dashboard - Railway Emergency Response</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/clean-modern.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}">
     <style>
         .dashboard-container {
             max-width: 1400px;
@@ -347,6 +347,9 @@
                 <a href="/crowd_monitor" class="nav-link">Crowd Monitor</a>
                 <a href="/train_tracker" class="nav-link">Train Tracker</a>
                 <a href="/" class="nav-link">Home</a>
+                <div style="display: inline-block; margin: 0 0.5rem;">
+                    {% include '_language_switcher.html' %}
+                </div>
                 <a href="/admin_logout" class="logout-btn">Logout</a>
             </div>
         </div>

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Health Guidance - TrainCare Connect</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-system.css') }}">
     <style>
         .hc-wrap { padding: 22px 0 34px; }
         .hc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -35,32 +35,33 @@
     </style>
 </head>
 <body>
-    <!-- Reuse professional topbar style from landing theme -->
-    <header class="tc-topbar">
-        <div class="tc-container tc-topbar-inner">
-            <a class="tc-brand" href="/">
-                <div class="tc-mark">TC</div>
-                <div class="tc-brand-title">
-                    <strong>TrainCare Connect</strong>
-                    <span>Passenger Safety & Emergency Support</span>
-                </div>
-            </a>
-            <nav class="tc-nav">
-                <a href="/features">Services</a>
-                <a href="/crowd_monitor">Crowd Monitor</a>
-                <a href="/emergency">Emergency</a>
-                <a href="/admin_login" class="tc-nav-cta">Admin Portal</a>
-            </nav>
+    <!-- Header -->
+    <header class="header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo" style="color: white;">
+                    <span class="logo-icon">🩺</span>
+                    <div>
+                        <div style="font-size: 1.25rem; font-weight: 700;">TrainCare Connect</div>
+                        <div style="font-size: 0.75rem; font-weight: 500; opacity: 0.9;">Passenger Safety & Emergency Support</div>
+                    </div>
+                </a>
+                <nav class="nav">
+                    <a href="/" class="nav-link" style="color: rgba(255,255,255,0.9);">Home</a>
+                    <a href="/features" class="nav-link" style="color: rgba(255,255,255,0.9);">Services</a>
+                    <a href="/crowd_monitor" class="nav-link" style="color: rgba(255,255,255,0.9);">Crowd Monitor</a>
+                    <a href="/ai_health" class="nav-link active" style="color: white; background: rgba(255,255,255,0.2);">Health Guidance</a>
+                    <a href="/emergency" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white;">Emergency</a>
+                </nav>
+            </div>
         </div>
     </header>
 
-    <main class="hc-wrap">
-        <div class="tc-container">
-            <div class="tc-section-header" style="margin-bottom: 10px;">
-                <div>
-                    <h2 style="margin:0; font-size: 20px;">Health Guidance</h2>
-                    <p style="margin:6px 0 0;">Deterministic triage guidance. No diagnosis and no simulated/guessed results.</p>
-                </div>
+    <main class="hc-wrap" style="background: var(--bg-secondary); min-height: 80vh;">
+        <div class="container">
+            <div style="margin-bottom: 2rem; padding-top: 2rem;">
+                <h2 style="margin:0; font-size: 1.75rem; font-weight: 800;">Health Guidance</h2>
+                <p style="margin:0.5rem 0 0; color: var(--text-secondary);">Deterministic triage guidance. No diagnosis and no simulated/guessed results.</p>
             </div>
 
             <div class="hc-grid">
@@ -124,36 +125,49 @@
                 </section>
             </div>
 
-            <section class="tc-section" style="padding-top: 18px;">
-                <div class="tc-cards" style="grid-template-columns: repeat(3, 1fr);">
-                    <article class="tc-card">
-                        <h3>Emergency contacts</h3>
-                        <p>Railway: 139 • National Emergency: 112 • Ambulance: 108</p>
-                    </article>
-                    <article class="tc-card">
-                        <h3>On-train basics</h3>
-                        <p>Hydrate, avoid overcrowded areas, and notify staff early if symptoms worsen.</p>
-                    </article>
-                    <article class="tc-card">
-                        <h3>When to report SOS</h3>
-                        <p>Chest pain, breathing difficulty, fainting, seizures, severe bleeding, stroke signs.</p>
-                    </article>
+            <section style="padding-top: 2rem;">
+                <div class="grid grid-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="margin: 0 0 0.5rem; font-size: 1.1rem;">Emergency contacts</h3>
+                            <p style="margin: 0; color: var(--text-secondary);">Railway: 139 • National Emergency: 112 • Ambulance: 108</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="margin: 0 0 0.5rem; font-size: 1.1rem;">On-train basics</h3>
+                            <p style="margin: 0; color: var(--text-secondary);">Hydrate, avoid overcrowded areas, and notify staff early if symptoms worsen.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="margin: 0 0 0.5rem; font-size: 1.1rem;">When to report SOS</h3>
+                            <p style="margin: 0; color: var(--text-secondary);">Chest pain, breathing difficulty, fainting, seizures, severe bleeding, stroke signs.</p>
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>
     </main>
 
-    <footer class="tc-footer">
-        <div class="tc-container">
-            <div class="tc-footer-grid">
-                <div>
-                    <div><strong style="color: var(--tc-ink);">TrainCare Connect</strong></div>
-                    <div>Health guidance is informational and not a diagnosis.</div>
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>TrainCare Connect</h3>
+                    <p>Health guidance is informational and not a diagnosis.</p>
                 </div>
-                <div style="display:flex; gap: 14px; flex-wrap: wrap; justify-content:flex-end;">
-                    <a href="/">Home</a>
-                    <a href="/emergency">Emergency</a>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/emergency">Emergency</a></li>
+                        <li><a href="/medical_bot">Medical Bot</a></li>
+                    </ul>
                 </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 TrainCare Connect. Railway Medical Emergency Response System.</p>
             </div>
         </div>
     </footer>

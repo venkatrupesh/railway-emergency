@@ -6,10 +6,23 @@ import requests
 import json
 import math
 import hashlib
+from functools import lru_cache
 from languages import TRANSLATIONS, LANGUAGES, get_translation, get_available_languages
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+from db_pool import db_pool
 
 app = Flask(__name__)
 app.secret_key = 'railway_emergency_secret_key_2024'
+
+# Performance optimizations
+app.config['TEMPLATES_AUTO_RELOAD'] = False  # Enable caching in production
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 31536000  # Cache static files for 1 year
+app.config['JSON_SORT_KEYS'] = False  # Faster JSON serialization
+
+# Google OAuth Configuration
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', 'YOUR_GOOGLE_CLIENT_ID_HERE')
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', 'YOUR_GOOGLE_CLIENT_SECRET_HERE')
 
 # Add tojson filter for templates
 @app.template_filter('tojson')
@@ -36,7 +49,13 @@ def init_db():
                 description TEXT NOT NULL,
                 location TEXT,
                 status TEXT DEFAULT 'pending',
-                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+                nearest_station_code TEXT,
+                nearest_station_name TEXT,
+                assigned_station_code TEXT,
+                assigned_station_name TEXT,
+                assigned_by_admin TEXT,
+                assigned_at DATETIME
             )
         ''')
         
@@ -334,7 +353,7 @@ def index():
         lang = 'en'
     translations = TRANSLATIONS.get(lang, TRANSLATIONS['en']).copy()
     translations['_currentLang'] = lang
-    return render_template('index.html', lang=lang, translations=translations, languages=LANGUAGES)
+    return render_template('index_modern.html', lang=lang, translations=translations, languages=LANGUAGES)
 
 @app.route('/set_language/<lang_code>')
 def set_language(lang_code):
@@ -372,7 +391,8 @@ def login():
     lang = session.get('language', 'en')
     translations = TRANSLATIONS.get(lang, TRANSLATIONS['en']).copy()
     translations['_currentLang'] = lang
-    return render_template('login.html', lang=lang, translations=translations, languages=LANGUAGES)
+    # Use unified login page with role selection
+    return render_template('unified_login.html', lang=lang, translations=translations, languages=LANGUAGES)
 
 @app.route('/signup')
 def signup():
@@ -400,6 +420,100 @@ def login_post():
         return jsonify({'success': True, 'message': 'Login successful'})
     else:
         return jsonify({'success': False, 'message': 'Invalid credentials'})
+
+@app.route('/login/google')
+def login_google():
+    """Initiate Google OAuth login"""
+    from urllib.parse import urlencode
+    
+    params = {
+        'client_id': GOOGLE_CLIENT_ID,
+        'redirect_uri': url_for('login_google_callback', _external=True),
+        'scope': 'openid email profile',
+        'response_type': 'code',
+        'access_type': 'offline',
+        'prompt': 'select_account'
+    }
+    
+    auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
+    return redirect(auth_url)
+
+@app.route('/login/google/callback')
+def login_google_callback():
+    """Handle Google OAuth callback"""
+    code = request.args.get('code')
+    
+    if not code:
+        return redirect(url_for('login') + '?error=google_auth_failed')
+    
+    try:
+        # Exchange code for token
+        token_url = 'https://oauth2.googleapis.com/token'
+        token_data = {
+            'code': code,
+            'client_id': GOOGLE_CLIENT_ID,
+            'client_secret': GOOGLE_CLIENT_SECRET,
+            'redirect_uri': url_for('login_google_callback', _external=True),
+            'grant_type': 'authorization_code'
+        }
+        
+        token_response = requests.post(token_url, data=token_data)
+        token_json = token_response.json()
+        
+        if 'error' in token_json:
+            return redirect(url_for('login') + '?error=token_exchange_failed')
+        
+        # Verify ID token
+        id_info = id_token.verify_oauth2_token(
+            token_json['id_token'],
+            google_requests.Request(),
+            GOOGLE_CLIENT_ID
+        )
+        
+        # Get user info
+        email = id_info.get('email')
+        name = id_info.get('name')
+        google_id = id_info.get('sub')
+        
+        # Check if user exists
+        conn = sqlite3.connect('emergency_reports.db')
+        cursor = conn.cursor()
+        
+        cursor.execute('SELECT * FROM users WHERE email = ?', (email,))
+        user = cursor.fetchone()
+        
+        if user:
+            # User exists, log them in
+            session['user_id'] = user[0]
+            session['username'] = user[1]
+        else:
+            # Create new user
+            username = email.split('@')[0]  # Use email prefix as username
+            # Check if username exists, add number if needed
+            cursor.execute('SELECT COUNT(*) FROM users WHERE username LIKE ?', (f'{username}%',))
+            count = cursor.fetchone()[0]
+            if count > 0:
+                username = f"{username}{count + 1}"
+            
+            # Create user with Google ID as password (they won't use it)
+            password_hash = hashlib.sha256(google_id.encode()).hexdigest()
+            
+            cursor.execute(
+                'INSERT INTO users (username, email, password, phone) VALUES (?, ?, ?, ?)',
+                (username, email, password_hash, 'N/A')
+            )
+            conn.commit()
+            
+            session['user_id'] = cursor.lastrowid
+            session['username'] = username
+        
+        conn.close()
+        
+        return redirect(url_for('user_dashboard'))
+        
+    except Exception as e:
+        print(f"Google login error: {e}")
+        return redirect(url_for('login') + '?error=authentication_failed')
 
 @app.route('/signup', methods=['POST'])
 def signup_post():
@@ -437,11 +551,103 @@ def admin_logout():
 def user_dashboard():
     if 'user_id' not in session:
         return redirect(url_for('login'))
+    
+    # Get user's emergency reports
+    try:
+        conn = sqlite3.connect('emergency_reports.db')
+        cursor = conn.cursor()
+        
+        # Get user's phone number
+        cursor.execute('SELECT phone FROM users WHERE id = ?', (session.get('user_id'),))
+        user = cursor.fetchone()
+        user_phone = user[0] if user else None
+        
+        print(f"DEBUG: User ID: {session.get('user_id')}, Phone: {user_phone}")
+        
+        # Get all emergency reports submitted by this user (matched by phone number)
+        my_reports = []
+        if user_phone and user_phone != 'N/A':
+            cursor.execute('''
+                SELECT id, passenger_name, phone, train_number, coach, seat, 
+                       emergency_type, description, location, status, timestamp,
+                       nearest_station_code, nearest_station_name,
+                       assigned_station_code, assigned_station_name
+                FROM emergency_reports 
+                WHERE phone = ? 
+                ORDER BY timestamp DESC
+            ''', (user_phone,))
+            my_reports = cursor.fetchall()
+            print(f"DEBUG: Found {len(my_reports)} reports for phone {user_phone}")
+        
+        conn.close()
+    except Exception as e:
+        print(f"Error fetching user reports: {e}")
+        my_reports = []
+    
     lang = session.get('language', 'en')
     # Prepare translations with current language marker
     translations = TRANSLATIONS.get(lang, TRANSLATIONS['en']).copy()
     translations['_currentLang'] = lang
-    return render_template('user_dashboard.html', username=session.get('username'), lang=lang, translations=translations, languages=LANGUAGES)
+    
+    return render_template('user_dashboard.html', 
+                         username=session.get('username'), 
+                         my_reports=my_reports,
+                         lang=lang, 
+                         translations=translations, 
+                         languages=LANGUAGES)
+
+# API endpoint for fetching user's reports
+@app.route('/api/my_reports')
+def api_my_reports():
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not logged in'}), 401
+    
+    try:
+        conn = sqlite3.connect('emergency_reports.db')
+        cursor = conn.cursor()
+        
+        # Get user's phone number
+        cursor.execute('SELECT phone FROM users WHERE id = ?', (session.get('user_id'),))
+        user = cursor.fetchone()
+        user_phone = user[0] if user else None
+        
+        reports = []
+        if user_phone and user_phone != 'N/A':
+            cursor.execute('''
+                SELECT id, passenger_name, phone, train_number, coach, seat, 
+                       emergency_type, description, location, status, timestamp,
+                       nearest_station_code, nearest_station_name,
+                       assigned_station_code, assigned_station_name
+                FROM emergency_reports 
+                WHERE phone = ? 
+                ORDER BY timestamp DESC
+            ''', (user_phone,))
+            rows = cursor.fetchall()
+            
+            for row in rows:
+                reports.append({
+                    'id': row[0],
+                    'passenger_name': row[1],
+                    'phone': row[2],
+                    'train_number': row[3],
+                    'coach': row[4],
+                    'seat': row[5],
+                    'emergency_type': row[6],
+                    'description': row[7],
+                    'location': row[8],
+                    'status': row[9],
+                    'timestamp': row[10],
+                    'nearest_station_code': row[11] if len(row) > 11 else None,
+                    'nearest_station_name': row[12] if len(row) > 12 else None,
+                    'assigned_station_code': row[13] if len(row) > 13 else None,
+                    'assigned_station_name': row[14] if len(row) > 14 else None
+                })
+        
+        conn.close()
+        return jsonify({'success': True, 'reports': reports, 'count': len(reports)})
+    except Exception as e:
+        print(f"Error fetching reports: {e}")
+        return jsonify({'success': False, 'message': str(e)}), 500
 
 @app.route('/admin_login')
 def admin_login():
@@ -474,44 +680,75 @@ def authority_dashboard():
     try:
         conn = sqlite3.connect('emergency_reports.db')
         cursor = conn.cursor()
-        cursor.execute('SELECT * FROM emergency_reports ORDER BY timestamp DESC')
+        
+        # Get stats from all reports (FAST - just counts)
+        cursor.execute('SELECT COUNT(*) FROM emergency_reports')
+        total_count = cursor.fetchone()[0]
+        cursor.execute('SELECT COUNT(*) FROM emergency_reports WHERE emergency_type = "sos"')
+        sos_count = cursor.fetchone()[0]
+        cursor.execute('SELECT COUNT(*) FROM emergency_reports WHERE status = "pending"')
+        pending_count = cursor.fetchone()[0]
+        cursor.execute('SELECT COUNT(*) FROM emergency_reports WHERE status = "resolved"')
+        resolved_count = cursor.fetchone()[0]
+        
+        # OPTIMIZATION: Only get recent 50 reports for display
+        cursor.execute('SELECT * FROM emergency_reports ORDER BY timestamp DESC LIMIT 50')
         reports = cursor.fetchall()
         
-        # Calculate stats
-        total_count = len(reports)
-        sos_count = len([r for r in reports if r[6] == 'sos'])
-        pending_count = len([r for r in reports if r[9] == 'pending'])
-        resolved_count = len([r for r in reports if r[9] == 'resolved'])
-        
-        # Get train location and nearest stations with hospitals for each report
+        # OPTIMIZATION: Minimal processing - just prepare data for display
         enhanced_reports = []
         for report in reports:
             try:
-                train_location = get_train_location(report[3])  # train_number
-                nearest_stations = find_nearest_stations_with_hospitals(
-                    train_location['latitude'], train_location['longitude'], report[3]
-                )
+                # FAST: Use simple train name without location lookup
+                train_name = f'Train {report[3]}'
+                
+                # OPTIMIZATION: Only calculate nearest station if not already assigned
+                nearest_stations = []
+                if len(report) > 11 and report[11]:  # nearest_station_code exists in DB
+                    # Use cached nearest station from database
+                    cursor.execute('SELECT station_name, station_code, contact_number FROM stations WHERE station_code = ? LIMIT 1', (report[11],))
+                    station = cursor.fetchone()
+                    if station:
+                        nearest_stations = [{
+                            'name': station[0],
+                            'code': station[1],
+                            'distance_km': 'N/A',
+                            'eta_minutes': 'N/A',
+                            'contact': station[2]
+                        }]
                 
                 enhanced_reports.append({
                     'report': report,
-                    'train_location': train_location,
-                    'nearest_stations': nearest_stations if nearest_stations else []
+                    'train_location': {
+                        'train_name': train_name,
+                        'speed': 0,
+                        'latitude': 0,
+                        'longitude': 0,
+                        'last_station': 'Unknown',
+                        'next_station': 'Unknown'
+                    },
+                    'nearest_stations': nearest_stations
                 })
             except Exception as e:
                 print(f"Error processing report {report[0]}: {e}")
-                # Add report with default values
                 enhanced_reports.append({
                     'report': report,
-                    'train_location': {'train_name': f'Train {report[3]}', 'speed': 0, 'latitude': 0, 'longitude': 0, 'last_station': 'Unknown', 'next_station': 'Unknown'},
+                    'train_location': {
+                        'train_name': f'Train {report[3]}',
+                        'speed': 0,
+                        'latitude': 0,
+                        'longitude': 0,
+                        'last_station': 'Unknown',
+                        'next_station': 'Unknown'
+                    },
                     'nearest_stations': []
                 })
         
         conn.close()
         lang = session.get('language', 'en')
-        # Prepare translations with current language marker
         translations = TRANSLATIONS.get(lang, TRANSLATIONS['en']).copy()
         translations['_currentLang'] = lang
-        # Use professional design template
+        
         return render_template('authority_dashboard_utilitarian.html', 
                              enhanced_reports=enhanced_reports,
                              total_count=total_count,
@@ -523,10 +760,8 @@ def authority_dashboard():
                              languages=LANGUAGES)
     except Exception as e:
         print(f"Database error: {e}")
-        # Database not initialized, initialize it
         init_db()
         lang = session.get('language', 'en')
-        # Use utilitarian design template
         return render_template('authority_dashboard_utilitarian.html', 
                              enhanced_reports=[],
                              total_count=0,
@@ -663,6 +898,8 @@ def station_master_dashboard():
                              contact_number=station[5] if station else 'N/A',
                              medical_facility=station[6] if station else 'N/A',
                              hospitals_nearby=station[9] if station else 'N/A',
+                             latitude=station[3] if station else 0,
+                             longitude=station[4] if station else 0,
                              reports=station_reports,
                              approaching_count=approaching_count,
                              pending_count=pending_count,
@@ -681,6 +918,8 @@ def station_master_dashboard():
                              contact_number='N/A',
                              medical_facility='N/A',
                              hospitals_nearby='N/A',
+                             latitude=0,
+                             longitude=0,
                              reports=[],
                              approaching_count=0,
                              pending_count=0,
@@ -746,66 +985,59 @@ def submit_emergency():
         conn = sqlite3.connect('emergency_reports.db')
         cursor = conn.cursor()
         
-        # Use logged-in username instead of form input
         passenger_name = session.get('username', data.get('passenger_name', 'Unknown'))
-        
-        # Insert emergency report
         location = data.get('location', 'Unknown')
         location_lat = data.get('location_lat')
         location_lng = data.get('location_lng')
+        nearest_station_input = data.get('nearest_station', '')
         
-        # If we have lat/lng but no location name, create location string
         if location_lat and location_lng and location == 'Unknown':
             location = f"Lat: {location_lat}, Lng: {location_lng}"
         
+        # Add user-provided nearest station to location if available
+        if nearest_station_input:
+            location = f"{location} | Nearest Station: {nearest_station_input}"
+        
+        # OPTIMIZATION: Get train location and nearest station BEFORE inserting
+        train_location = get_train_location(data['train_number'])
+        nearest_station_code = None
+        nearest_station_name = None
+        
+        if train_location:
+            nearest_stations = find_nearest_stations_with_hospitals(
+                train_location['latitude'], train_location['longitude'], data['train_number']
+            )
+            if nearest_stations:
+                nearest_station_code = nearest_stations[0]['code']
+                nearest_station_name = nearest_stations[0]['name']
+        
+        # Insert with nearest station info and auto-assign
         cursor.execute('''
             INSERT INTO emergency_reports 
-            (passenger_name, phone, train_number, coach, seat, emergency_type, description, location)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (passenger_name, phone, train_number, coach, seat, emergency_type, description, location,
+             nearest_station_code, nearest_station_name, assigned_station_code, assigned_station_name, assigned_by_admin)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
-            passenger_name,
-            data['phone'],
-            data['train_number'],
-            data['coach'],
-            data['seat'],
-            data['emergency_type'],
-            data['description'],
-            location
+            passenger_name, data['phone'], data['train_number'], data['coach'], data['seat'],
+            data['emergency_type'], data['description'], location,
+            nearest_station_code, nearest_station_name, nearest_station_code, nearest_station_name, 'AUTO'
         ))
         
         report_id = cursor.lastrowid
         conn.commit()
         conn.close()
         
-        # Get or simulate train location
-        train_location = get_train_location(data['train_number'])
-        nearest_stations = []
-        if train_location:
-            # Find nearest stations
-            nearest_stations = find_nearest_stations(train_location['latitude'], train_location['longitude'])
-            
-            # Alert nearby stations (simulate)
-            alert_nearby_stations(nearest_stations, {
-                'report_id': report_id,
-                'train_number': data['train_number'],
-                'emergency_type': data['emergency_type'],
-                'passenger_name': passenger_name
-            })
-        
         return jsonify({
             'success': True,
-            'message': 'Emergency report submitted! Nearby stations alerted.',
+            'message': f'Emergency reported! {nearest_station_name} station notified.',
             'report_id': report_id,
             'train_location': train_location,
-            'nearest_stations': nearest_stations
+            'nearest_station': nearest_station_name
         })
     except Exception as e:
         import traceback
         traceback.print_exc()
-        return jsonify({
-            'success': False,
-            'message': 'Error submitting emergency report'
-        }), 500
+        return jsonify({'success': False, 'message': 'Error submitting emergency report'}), 500
 
 @app.route('/update_status/<int:report_id>/<status>')
 def update_status(report_id, status):
@@ -817,41 +1049,12 @@ def update_status(report_id, status):
     return redirect(url_for('dashboard'))
 
 def get_real_train_data(train_number):
-    """Fetch real train data from multiple API sources"""
+    """Fetch real train data from multiple API sources - DISABLED FOR PERFORMANCE
     
-    # Method 1: Try RailwayAPI.com
-    try:
-        api_url = f"https://indianrailapi.com/api/v2/TrainInformation/apikey/YOUR_API_KEY/TrainNumber/{train_number}"
-        response = requests.get(api_url, timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-            if data.get('ResponseCode') == '200':
-                return parse_railway_api_data(data)
-    except Exception as e:
-        print(f"RailwayAPI Error: {e}")
-    
-    # Method 2: Try RapidAPI
-    try:
-        url = f"https://indian-railway-api.p.rapidapi.com/trains/{train_number}"
-        headers = {
-            "X-RapidAPI-Key": "YOUR_RAPIDAPI_KEY",
-            "X-RapidAPI-Host": "indian-railway-api.p.rapidapi.com"
-        }
-        response = requests.get(url, headers=headers, timeout=5)
-        if response.status_code == 200:
-            return parse_rapidapi_data(response.json())
-    except Exception as e:
-        print(f"RapidAPI Error: {e}")
-    
-    # Method 3: Try Where Is My Train API
-    try:
-        url = f"https://whereismytrain.in/api/train/{train_number}"
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
-            return parse_wimt_data(response.json())
-    except Exception as e:
-        print(f"WIMT API Error: {e}")
-    
+    External APIs are disabled to improve performance and eliminate SSL errors.
+    The system now uses only simulated/mock data which is faster and more reliable.
+    """
+    # API calls disabled - return None to use fallback simulation
     return None
 
 def parse_railway_api_data(data):
@@ -901,16 +1104,13 @@ def parse_wimt_data(data):
         return None
 
 def get_train_location(train_number):
-    """Get current train location - try real API first, fallback to simulation"""
+    """Get current train location - uses simulation for better performance
+    
+    External APIs disabled to eliminate SSL errors and improve dashboard loading speed.
+    Uses database and simulation for consistent, fast results.
+    """
     conn = sqlite3.connect('emergency_reports.db')
     cursor = conn.cursor()
-    
-    # Try to get real train data first
-    real_data = get_real_train_data(train_number)
-    if real_data:
-        # Process real API data here
-        # This would depend on the API response format
-        pass
     
     # Check if train location exists in local cache
     cursor.execute('SELECT * FROM train_locations WHERE train_number = ?', (train_number,))
@@ -1004,45 +1204,39 @@ def get_train_location(train_number):
     return location_data
 
 def find_nearest_stations_with_hospitals(lat, lng, train_number, radius_km=100):
-    """Find nearest stations with hospital information based on train direction"""
+    """OPTIMIZED: Find nearest stations with hospital information based on train direction"""
     conn = sqlite3.connect('emergency_reports.db')
     cursor = conn.cursor()
     
-    # Get train route to determine direction
-    cursor.execute('SELECT route_stations FROM train_database WHERE train_number = ?', (train_number,))
-    train_route_row = cursor.fetchone()
-    train_route = list(train_route_row) if train_route_row else None
+    # OPTIMIZATION: Only get stations within radius using SQL filtering
+    # Calculate approximate lat/lng bounds (1 degree ≈ 111 km)
+    lat_range = radius_km / 111.0
+    lng_range = radius_km / (111.0 * math.cos(math.radians(lat)))
     
-    cursor.execute('SELECT * FROM stations')
-    stations = [list(row) for row in cursor.fetchall()]
+    cursor.execute('''
+        SELECT * FROM stations 
+        WHERE latitude BETWEEN ? AND ? 
+        AND longitude BETWEEN ? AND ?
+    ''', (lat - lat_range, lat + lat_range, lng - lng_range, lng + lng_range))
+    stations = cursor.fetchall()
     
     nearest = []
     for station in stations:
         distance = calculate_distance(lat, lng, station[3], station[4])
         if distance <= radius_km:
-            # Get hospitals for this station
-            cursor.execute('SELECT * FROM hospitals WHERE station_code = ?', (station[2],))
-            
+            # OPTIMIZATION: Only get hospitals for nearest 3 stations
             hospital_list = []
-            for hospital in [list(h) for h in cursor.fetchall()]:
-                hospital_list.append({
-                    'name': hospital[1],
-                    'distance': hospital[3],
-                    'contact': hospital[4],
-                    'specialties': hospital[5],
-                    'emergency': hospital[6],
-                    'ambulance': hospital[7]
-                })
-            
-            # Determine if station is ahead in route
-            is_ahead = True
-            if train_route:
-                route_stations = str(train_route[0]).split(',')
-                try:
-                    current_idx = next((i for i, s in enumerate(route_stations) if s.strip() in station[1]), -1)
-                    is_ahead = current_idx > len(route_stations) // 2
-                except:
-                    is_ahead = True
+            if len(nearest) < 3:
+                cursor.execute('SELECT * FROM hospitals WHERE station_code = ? LIMIT 3', (station[2],))
+                for hospital in cursor.fetchall():
+                    hospital_list.append({
+                        'name': hospital[1],
+                        'distance': hospital[3],
+                        'contact': hospital[4],
+                        'specialties': hospital[5],
+                        'emergency': hospital[6],
+                        'ambulance': hospital[7]
+                    })
             
             nearest.append({
                 'name': station[1],
@@ -1054,15 +1248,15 @@ def find_nearest_stations_with_hospitals(lat, lng, train_number, radius_km=100):
                 'manager_phone': station[8] if len(station) > 8 else station[5],
                 'hospitals_nearby': station[9] if len(station) > 9 else 'General Hospital',
                 'hospitals': hospital_list,
-                'is_ahead_in_route': is_ahead,
-                'eta_minutes': calculate_eta(distance, 80)  # Assuming 80 km/h average speed
+                'is_ahead_in_route': True,
+                'eta_minutes': calculate_eta(distance, 80)
             })
     
     conn.close()
     
-    # Sort by distance and prioritize stations ahead in route
-    nearest.sort(key=lambda x: (not x['is_ahead_in_route'], x['distance_km']))
-    return nearest[:5]
+    # Sort by distance only (removed complex route checking for speed)
+    nearest.sort(key=lambda x: x['distance_km'])
+    return nearest[:3]  # Return only top 3
 
 def calculate_eta(distance_km, speed_kmh):
     """Calculate estimated time of arrival in minutes"""

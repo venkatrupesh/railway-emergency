@@ -1,0 +1,144 @@
+<!-- Language Switcher Component -->
+<div class="lang-switcher">
+    <button class="lang-switcher__button" id="langBtn" type="button" aria-label="Select language" aria-expanded="false">
+        <span>🌐</span>
+        <span id="currentLang">{{ languages[lang].name if lang in languages else 'English' }}</span>
+        <span>▼</span>
+    </button>
+    <div class="lang-switcher__dropdown" id="langDropdown">
+        {% for code, lang_info in languages.items() %}
+        <a href="/set_language/{{ code }}?redirect={{ request.path }}" 
+           class="lang-switcher__option {% if code == lang %}lang-switcher__option--active{% endif %}">
+            <span>{{ lang_info.flag }}</span>
+            <span>{{ lang_info.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.lang-switcher {
+    position: relative;
+    z-index: 9999 !important;
+    display: inline-block;
+}
+
+.lang-switcher__button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: white;
+    border: 2px solid rgba(59, 130, 246, 0.2);
+    border-radius: 9999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2563eb;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+}
+
+.lang-switcher__button:hover {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    transform: translateY(-1px);
+}
+
+.lang-switcher__dropdown {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: 0;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    min-width: 220px;
+    max-height: 400px;
+    overflow-y: auto;
+    display: none;
+    z-index: 10000 !important;
+}
+
+.lang-switcher__dropdown.show {
+    display: block !important;
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.lang-switcher__option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: #111827;
+    transition: all 0.2s;
+    cursor: pointer;
+    font-weight: 500;
+    border-bottom: 1px solid #f3f4f6;
+    text-decoration: none;
+}
+
+.lang-switcher__option:last-child {
+    border-bottom: none;
+}
+
+.lang-switcher__option:hover {
+    background: #f9fafb;
+    padding-left: 1.5rem;
+}
+
+.lang-switcher__option--active {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: white;
+    font-weight: 700;
+}
+
+.lang-switcher__option--active:hover {
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+}
+</style>
+
+<script>
+(function() {
+    function initLanguageSwitcher() {
+        const langBtn = document.getElementById('langBtn');
+        const langDropdown = document.getElementById('langDropdown');
+        
+        if (!langBtn || !langDropdown) return;
+        
+        langBtn.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const isShown = langDropdown.classList.toggle('show');
+            langBtn.setAttribute('aria-expanded', isShown);
+        };
+        
+        document.onclick = function(e) {
+            if (!langBtn.contains(e.target) && !langDropdown.contains(e.target)) {
+                langDropdown.classList.remove('show');
+                langBtn.setAttribute('aria-expanded', 'false');
+            }
+        };
+        
+        langDropdown.onclick = function(e) { e.stopPropagation(); };
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLanguageSwitcher);
+    } else {
+        initLanguageSwitcher();
+    }
+})();
+</script>

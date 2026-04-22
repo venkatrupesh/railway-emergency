@@ -138,13 +138,13 @@ a:hover {
 
 /* Header */
 .site-header {
-    background: var(--bg-primary);
-    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+    border-bottom: 1px solid rgba(59, 130, 246, 0.1);
     position: sticky;
     top: 0;
     z-index: 50;
     backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .site-header__inner {
@@ -174,35 +174,14 @@ a:hover {
 }
 
 .site-header__logo-title {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 700;
     margin: 0;
     color: var(--text-primary);
-}
-
-.site-header__logo-subtitle {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-    margin: 0;
-}
-
-.site-header__nav {
-    display: flex;
-    gap: var(--space-6);
-    align-items: center;
-}
-
-.site-header__nav-link {
-    font-weight: 500;
-    color: var(--text-secondary);
-    transition: color var(--transition);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius);
-}
-
-.site-header__nav-link:hover {
-    color: var(--primary);
-    background: var(--gray-50);
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 /* Language Switcher */
@@ -222,21 +201,21 @@ a:hover {
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5);
-    background: var(--bg-primary);
-    border: 2px solid var(--border);
+    background: white;
+    border: 2px solid rgba(59, 130, 246, 0.2);
     border-radius: var(--radius-full);
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--primary);
     transition: all var(--transition);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
 }
 
 .lang-switcher__button:hover {
-    background: var(--gray-50);
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
     border-color: var(--primary);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
     transform: translateY(-1px);
 }
 
@@ -599,44 +578,32 @@ select.form-control {
 }
 
 /* Footer */
-.site-footer {
+.footer {
     background: var(--gray-900);
     color: var(--gray-300);
     padding: var(--space-12) 0 var(--space-6);
     margin-top: var(--space-20);
 }
 
-.site-footer__inner {
+.footer-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: var(--space-8);
     margin-bottom: var(--space-8);
 }
 
-.site-footer__section h3 {
+.footer h3 {
     color: white;
     font-size: 1.125rem;
     margin-bottom: var(--space-4);
 }
 
-.site-footer__section ul {
-    list-style: none;
-}
-
-.site-footer__section li {
+.footer p {
+    color: var(--gray-400);
     margin-bottom: var(--space-2);
 }
 
-.site-footer__section a {
-    color: var(--gray-400);
-    transition: color var(--transition);
-}
-
-.site-footer__section a:hover {
-    color: white;
-}
-
-.site-footer__bottom {
+.footer-bottom {
     padding-top: var(--space-6);
     border-top: 1px solid var(--gray-800);
     text-align: center;
